@@ -8,7 +8,7 @@ const sections = links.map((link) => document.querySelector(link.hash));
 
 // A clicked link stays lit even if the page is too short to scroll its section to the top.
 let picked = -1;
-links.forEach((link, i) => link.addEventListener('click', () => { picked = i; }));
+links.forEach((link, i) => link.addEventListener('click', () => { picked = i; update(); }));
 ['wheel', 'touchmove', 'keydown'].forEach((type) => window.addEventListener(type, () => { picked = -1; }, { passive: true }));
 
 function update() {

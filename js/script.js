@@ -6,7 +6,8 @@ const sections = [...document.querySelectorAll('main section')];
 
 function update() {
   bar.classList.toggle('is-capsule', window.scrollY > 16);
-  const line = window.innerHeight * 0.4;
+  // Capped, so a short section is not skipped over on tall screens.
+  const line = Math.min(window.innerHeight * 0.4, 240);
   const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
   const current = atEnd ? sections.at(-1) : sections.filter((s) => s.getBoundingClientRect().top <= line).pop();
   led.style.opacity = 0;

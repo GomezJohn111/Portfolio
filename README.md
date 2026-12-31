@@ -9,5 +9,3 @@ Personal portfolio of John Andre B. Gomez, one line down the page and small flip
 - `assets/`: cursors and self-hosted fonts, each font with its license
 
 To add a project, copy an article under Work in `index.html` and set `data-icon`.
-
-Before publishing: fill in the two "Year" entries under Experience.

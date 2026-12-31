@@ -150,7 +150,7 @@ h2 { position: relative; padding: 9px 22px; border: 1px solid var(--edge); borde
   .hero .lead { margin-top: 28px; text-align: left; }
   .line { justify-items: start; margin-top: 32px; --in: 32px; }
   .line > section { justify-items: start; padding-top: 72px; scroll-margin-top: 8px; }
-  .track { left: 12px; top: 176px; }
+  .track { left: 12px; top: 192px; }
   .knob { margin-left: 0; }
   .stop, .year { grid-template-columns: minmax(0, 1fr); row-gap: 18px; padding-left: var(--in); }
   .stop { margin-top: 32px; }

@@ -86,7 +86,7 @@ h3 { font-size: 1.25rem; font-weight: 500; line-height: 1.3; letter-spacing: -.0
 .facts div + div { border-top: 1px solid var(--line); }
 .facts dt { font-size: .9375rem; color: var(--soft); }
 .facts dd { display: flex; align-items: center; gap: 10px; font-size: 1.375rem; line-height: 1.3; white-space: nowrap; }
-.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--orange); }
+.dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--orange); }
 
 /* The knob, seen from straight above */
 .knob { display: grid; place-content: center; justify-items: center; gap: 12px; padding: 20px; border: 0; border-left: 1px solid var(--line); background: none; font-size: .9375rem; border-radius: 0; }
@@ -159,7 +159,7 @@ h3 { font-size: 1.25rem; font-weight: 500; line-height: 1.3; letter-spacing: -.0
   .sign { margin: 12px; border-radius: 14px; }
   .projects { grid-template-columns: minmax(0, 1fr); }
   .projects article:nth-of-type(n) { border-left: 0; }
-  .projects article + article { border-top: 1px solid var(--line); }
+  .projects article:nth-of-type(n+2) { border-top: 1px solid var(--line); }
   .timeline li { grid-template-columns: 84px minmax(0, 1fr); }
   .cells { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
   .facts dd { font-size: 1.125rem; gap: 8px; }

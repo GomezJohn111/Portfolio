@@ -29,8 +29,16 @@ window.addEventListener('resize', update);
 document.fonts?.ready.then(update);
 update();
 
-// ---- Keypad knob: see-through mode ----
-const knob = document.querySelector('.well');
+// ---- Corner knob: see-through mode ----
+const knob = document.querySelector('.knob3d');
+const cylinder = knob.querySelector('.cyl');
+for (let n = 0; n < 14; n += 1) {
+  const slice = document.createElement('i');
+  slice.style.setProperty('--n', n);
+  cylinder.insertBefore(slice, cylinder.querySelector('.face'));
+}
+knob.hidden = false;
+
 const blocks = [...document.querySelectorAll('[data-inspect]')];
 function label() {
   const on = document.body.classList.contains('xray');
@@ -38,7 +46,7 @@ function label() {
     let chip = el.querySelector(':scope > .inspect-tag');
     if (!on) return chip?.remove();
     if (!chip) {
-      chip = document.createElement(el.tagName === 'DL' ? 'div' : 'span');
+      chip = document.createElement('span');
       chip.className = 'inspect-tag';
       chip.setAttribute('aria-hidden', 'true');
       el.append(chip);
@@ -51,20 +59,34 @@ knob.addEventListener('click', () => {
   label();
 });
 window.addEventListener('resize', label);
+document.addEventListener('layoutchange', label);
 
-// ---- Keypad: keys report to the little screen ----
-const screen = document.querySelector('.screen output');
-const keys = [...document.querySelectorAll('.pad button')];
-keys.forEach((key) => {
-  const say = () => { screen.textContent = key.dataset.say; };
-  key.addEventListener('pointerenter', say);
-  key.addEventListener('focus', say);
-  key.addEventListener('click', say);
-});
-// One ripple across the keys on load.
-if (!still) document.querySelectorAll('.key').forEach((key, i) => {
-  setTimeout(() => key.classList.add('down'), 350 + i * 70);
-  setTimeout(() => key.classList.remove('down'), 480 + i * 70);
+// The highlight on the cap follows the pointer, like a light in the room.
+if (!still) window.addEventListener('pointermove', (e) => {
+  knob.style.setProperty('--lx', `${20 + (e.clientX / window.innerWidth) * 50}%`);
+  knob.style.setProperty('--ly', `${15 + (e.clientY / window.innerHeight) * 40}%`);
+}, { passive: true });
+
+// ---- Work rack: one cartridge open at a time ----
+const carts = [...document.querySelectorAll('.cart')];
+const spines = carts.map((cart) => cart.querySelector('.spine'));
+function open(i) {
+  carts.forEach((cart, n) => {
+    cart.classList.toggle('is-open', n === i);
+    spines[n].setAttribute('aria-expanded', String(n === i));
+  });
+  document.dispatchEvent(new Event('layoutchange'));
+}
+spines.forEach((spine, i) => {
+  spine.addEventListener('click', () => open(i));
+  spine.addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const next = (i + step + spines.length) % spines.length;
+    spines[next].focus();
+    open(next);
+  });
 });
 
 // ---- Clock ----
@@ -73,18 +95,3 @@ const format = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', hour:
 const tick = () => { clock.textContent = format.format(new Date()); };
 tick();
 setInterval(tick, 5000);
-
-// ---- Copy email ----
-const copy = document.querySelector('.copy');
-const status = document.querySelector('.copy-status');
-if (navigator.clipboard) {
-  copy.hidden = false;
-  copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(copy.dataset.copy);
-      status.textContent = 'Email copied.';
-    } catch {
-      status.textContent = 'Copying is blocked here. Select the address above instead.';
-    }
-  });
-}

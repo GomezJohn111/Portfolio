@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>John Andre B. Gomez, front-end developer</title>
-  <meta name="description" content="Front-end developer in Cagayan de Oro, Philippines, building and managing websites and web apps.">
+  <meta name="description" content="Front-end developer in Cagayan de Oro. I build and manage websites and web apps.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23F0512A'/%3E%3Cpath d='M11 21 21 11' stroke='%23000' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
   <script defer src="js/script.js"></script>
+  <script defer src="js/meter.js"></script>
+  <script defer src="js/typing.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -17,7 +19,7 @@
       <a class="brand" href="#top" aria-label="John Andre B. Gomez, back to top">JG</a>
       <ul class="links">
         <li><a href="#work">Work</a></li>
-        <li><a href="#about">About</a></li>
+        <li><a href="#experience">Experience</a></li>
         <li><a href="#contact">Contact</a></li>
         <li class="led" aria-hidden="true"></li>
       </ul>
@@ -26,77 +28,136 @@
   </header>
 
   <main id="main">
-    <section class="hero" id="top" data-label="Top">
+    <div class="hero" id="top">
       <div class="hero-text" data-inspect>
         <h1 class="name">John Andre Gomez</h1>
         <p class="lead">Front-end developer in Cagayan de Oro. I build and manage websites and web apps.</p>
-        <p class="hero-links">
-          <a href="mailto:gomez.johnandre023@gmail.com">Email</a>
-          <a href="https://wa.me/639051446658">WhatsApp</a>
-        </p>
+        <button class="cap typing-open" type="button" hidden>Take the typing test</button>
       </div>
 
-      <div class="pad-area" data-inspect>
-        <h2 class="visually-hidden">Tech stack</h2>
-        <div class="pad" role="group" aria-label="Tech stack keypad">
-          <button class="key" type="button" data-say="HTML"><span>HTML</span></button>
-          <button class="key" type="button" data-say="CSS"><span>CSS</span></button>
-          <button class="well" type="button" data-say="See through" aria-label="See through" aria-pressed="false" title="See through"><span class="post"><span class="slot"></span></span></button>
-          <button class="key" type="button" data-say="JavaScript"><span>JS</span></button>
-          <button class="key" type="button" data-say="React"><span>React</span></button>
-          <button class="key yellow" type="button" data-say="SQL"><span>SQL</span></button>
-          <button class="key mint" type="button" data-say="Git"><span>Git</span></button>
-          <button class="key mint" type="button" data-say="GitHub"><span>GitHub</span></button>
-          <button class="key yellow" type="button" data-say="Python"><span>Python</span></button>
+      <section class="meter" data-inspect aria-labelledby="meter-title">
+        <div class="meter-head">
+          <h2 id="meter-title">GitHub activity</h2>
+          <a href="https://github.com/GomezJohn111">GomezJohn111</a>
         </div>
-        <p class="screen"><output>My tech stack</output></p>
-        <ul class="legend">
-          <li><i></i>Front end</li>
-          <li><i class="yellow"></i>Data and scripting</li>
-          <li><i class="mint"></i>Tools</li>
-        </ul>
-      </div>
-    </section>
+        <p class="source" data-state="loading" role="status"><span class="lamp" aria-hidden="true"></span><span class="source-text">Reading GitHub…</span></p>
+        <p class="count"><output class="total">--</output> <span>public events in the last 30 days</span></p>
+        <div class="vu" role="meter" aria-label="Active days in the last 30 days" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"></div>
+        <p class="vu-label"><span class="active-days">0</span> of 30 days active</p>
+        <div class="days" aria-hidden="true"></div>
+        <ul class="feed"></ul>
+        <noscript><p>Turn on JavaScript to see live activity.</p></noscript>
+      </section>
+    </div>
 
     <dl class="facts" data-inspect>
       <div><dt>My local time</dt><dd><time class="clock">UTC+8</time></dd></div>
-      <div><dt>Based in</dt><dd>Philippines</dd></div>
       <div><dt>Focus</dt><dd>Front end</dd></div>
       <div><dt>Status</dt><dd><span class="rec" aria-hidden="true"></span>Open to work</dd></div>
     </dl>
 
-    <section id="work" data-label="Work">
+    <section id="work">
       <h2>Work</h2>
-      <!-- DRAFT: replace each bay with a real project before publishing -->
-      <div class="bays" data-inspect>
-        <article class="bay"><p>Main project goes here</p><p class="hint">Screenshot, name, one sentence, tools used</p></article>
-        <article class="bay"><p>Second project</p></article>
-        <article class="bay"><p>Third project</p></article>
+      <!-- DRAFT: replace the text and the .art block of each cartridge with a real project -->
+      <div class="rack" data-inspect>
+        <article class="cart is-open orange">
+          <button class="spine" type="button" aria-expanded="true" aria-controls="p1">Project one</button>
+          <div class="panel" id="p1">
+            <div class="art">Add a screenshot</div>
+            <h3>Project one</h3>
+            <p>Add one sentence about what it does and your part in it.</p>
+            <p class="tools">Add the tools you used</p>
+          </div>
+        </article>
+        <article class="cart yellow">
+          <button class="spine" type="button" aria-expanded="false" aria-controls="p2">Project two</button>
+          <div class="panel" id="p2">
+            <div class="art">Add a screenshot</div>
+            <h3>Project two</h3>
+            <p>Add one sentence about what it does and your part in it.</p>
+            <p class="tools">Add the tools you used</p>
+          </div>
+        </article>
+        <article class="cart mint">
+          <button class="spine" type="button" aria-expanded="false" aria-controls="p3">Project three</button>
+          <div class="panel" id="p3">
+            <div class="art">Add a screenshot</div>
+            <h3>Project three</h3>
+            <p>Add one sentence about what it does and your part in it.</p>
+            <p class="tools">Add the tools you used</p>
+          </div>
+        </article>
       </div>
     </section>
 
-    <section id="about" data-label="About">
-      <h2>About</h2>
-      <div class="rows" data-inspect>
-        <div class="row"><h3>What I do</h3><p>I care about front-ends that help a product succeed, from the first build to keeping it running.</p></div>
-        <div class="row"><h3>How I grow</h3><p>I share what I learn about web development with other developers. Learning never really stops, and helping others is part of it.</p></div>
-        <div class="row"><h3>What’s next</h3><p>I’m open to job opportunities where I can contribute, learn and grow.</p></div>
-      </div>
+    <section id="experience">
+      <h2>Experience</h2>
+      <!-- DRAFT: fill in the three dashed entries, newest first -->
+      <ol class="timeline" data-inspect>
+        <li class="now">
+          <p class="when">Now</p>
+          <div><h3>Open to job opportunities</h3><p>Looking for a role where I can contribute, learn and grow.</p></div>
+        </li>
+        <li class="draft">
+          <p class="when">Add year</p>
+          <div><h3>Add a role or course</h3><p>Add the company or school, and one thing you did there.</p></div>
+        </li>
+        <li class="draft">
+          <p class="when">Add year</p>
+          <div><h3>Add a role or course</h3><p>Add the company or school, and one thing you did there.</p></div>
+        </li>
+        <li class="draft">
+          <p class="when">Add year</p>
+          <div><h3>Add a role or course</h3><p>Add the company or school, and one thing you did there.</p></div>
+        </li>
+      </ol>
     </section>
 
-    <section id="contact" data-label="Contact">
+    <section id="contact" class="contact" data-inspect>
       <h2>Contact</h2>
-      <div class="contact" data-inspect>
-        <p class="email"><a href="mailto:gomez.johnandre023@gmail.com">gomez.johnandre023<wbr>@gmail.com</a></p>
-        <div class="actions">
-          <button class="cap copy" type="button" data-copy="gomez.johnandre023@gmail.com" hidden>Copy email</button>
-          <a class="cap" href="https://wa.me/639051446658">WhatsApp +63 905 144 6658</a>
-          <p class="copy-status" role="status"></p>
-        </div>
-        <p>Cagayan de Oro City, Misamis Oriental, Philippines 9000</p>
-      </div>
+      <a class="cap cta mail" href="mailto:gomez.johnandre023@gmail.com">
+        <span>Email me</span>
+        <small>gomez.johnandre023@gmail.com</small>
+      </a>
     </section>
   </main>
 
+  <button class="knob3d" type="button" aria-pressed="false" aria-label="See through" hidden>
+    <span class="mount" aria-hidden="true"></span>
+    <span class="cyl" aria-hidden="true"><span class="face"><span class="slot"></span></span></span>
+    <span class="tip" aria-hidden="true">See through</span>
+  </button>
+
+  <dialog class="typing" aria-labelledby="typing-title">
+    <div class="typing-box">
+      <div class="typing-head">
+        <h2 id="typing-title" tabindex="-1" autofocus>Typing test</h2>
+        <button class="cap typing-close" type="button">Close</button>
+      </div>
+
+      <fieldset class="sounds">
+        <legend>Key sound</legend>
+        <label><input type="radio" name="sound" value="thocky" checked><span>Thocky</span></label>
+        <label><input type="radio" name="sound" value="creamy"><span>Creamy</span></label>
+        <label><input type="radio" name="sound" value="clacky"><span>Clacky</span></label>
+        <label><input type="radio" name="sound" value="clicky"><span>Clicky</span></label>
+        <label><input type="radio" name="sound" value="silent"><span>Silent</span></label>
+      </fieldset>
+
+      <dl class="stats">
+        <div><dd class="wpm">0</dd><dt>words per minute</dt></div>
+        <div><dd class="acc">100%</dd><dt>accuracy</dt></div>
+        <div><dd class="secs">0s</dd><dt>time</dt></div>
+      </dl>
+
+      <div class="words" aria-hidden="true"></div>
+      <input class="trap" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the words shown">
+      <p class="result" role="status"></p>
+
+      <div class="keys" aria-label="On-screen keyboard"></div>
+
+      <p class="hints"><kbd>Tab</kbd> restart <kbd>Esc</kbd> close <button class="restart" type="button">Restart</button></p>
+    </div>
+  </dialog>
 </body>
 </html>

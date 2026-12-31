@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>John Andre B. Gomez, front-end developer</title>
   <meta name="description" content="Front-end developer in Cagayan de Oro, Philippines, building and managing websites and web apps.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23D71921'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23F0512A'/%3E%3Cpath d='M11 21 21 11' stroke='%23000' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
   <script defer src="js/script.js"></script>
 </head>
@@ -14,92 +14,107 @@
 
   <header class="bar">
     <nav class="bar-inner" aria-label="Main">
-      <a class="brand" href="#top" aria-label="John Andre B. Gomez, back to top">
-        <span class="brand-full">John Andre B. Gomez</span>
-        <span class="brand-short" aria-hidden="true">JG</span>
-      </a>
+      <a class="brand" href="#top" aria-label="John Andre B. Gomez, back to top">JG</a>
       <ul class="links">
+        <li><a href="#work">Work</a></li>
         <li><a href="#about">About</a></li>
-        <li><a href="#skills">Skills</a></li>
+        <li><a href="#stack">Stack</a></li>
         <li><a href="#contact">Contact</a></li>
+        <li class="led" aria-hidden="true"></li>
       </ul>
-      <button class="xray-toggle" type="button" aria-pressed="false" hidden>
-        <span class="xray-dot" aria-hidden="true"></span>
-        <span class="xray-label">See through</span>
-      </button>
+      <a class="cap cta" href="mailto:gomez.johnandre023@gmail.com">Email me</a>
     </nav>
   </header>
 
   <main id="main">
-    <div class="board home" id="top">
-      <header class="tile dark intro" data-inspect>
-        <p class="role">Front-end developer</p>
-        <h1 class="name"><span>John</span> <span>Andre</span> <span>Gomez</span></h1>
-        <p class="lead">I build and manage websites and web apps.</p>
-      </header>
-
-      <div class="tile round clock" data-inspect>
-        <svg class="dial" viewBox="0 0 100 100" aria-hidden="true">
-          <circle class="ticks" cx="50" cy="50" r="46" pathLength="60"/>
-          <circle class="second" cx="50" cy="4" r="2.2" hidden/>
-        </svg>
-        <p class="time"><time>UTC+8</time></p>
-        <p class="note">my local time</p>
+    <section class="hero" id="top" data-label="Top">
+      <div class="hero-text" data-inspect>
+        <h1 class="name">John Andre Gomez</h1>
+        <p class="lead">Front-end developer in Cagayan de Oro. I build and manage websites and web apps.</p>
+        <p class="hero-links">
+          <a href="mailto:gomez.johnandre023@gmail.com">Email</a>
+          <a href="https://wa.me/639051446658">WhatsApp</a>
+        </p>
       </div>
 
-      <a class="tile status" href="#contact" data-inspect>
-        <span class="rec" aria-hidden="true"></span>
-        <span class="status-title">Open to work</span>
-        <span class="note">Get in touch</span>
-      </a>
-    </div>
-
-    <section class="board" id="about" aria-labelledby="about-title">
-      <div class="tile story" data-inspect>
-        <h2 id="about-title">About me</h2>
-        <p class="big">I care about front-ends that help a product succeed.</p>
-        <p>I also share what I learn about web development with other developers. Learning never really stops, and helping others is part of how I grow.</p>
-        <p>I’m open to job opportunities where I can contribute, learn and grow.</p>
-      </div>
-      <div class="tile dark building" data-inspect>
-        <p>Building</p>
-        <p class="building-word" data-words="websites,interaction,experience,success">websites</p>
+      <div class="pad-area" data-inspect>
+        <div class="pad" role="group" aria-label="Skills keypad">
+          <a class="key mint" href="#work" data-say="Work"><span>Work</span></a>
+          <button class="key" type="button" data-say="HTML"><span>HTML</span></button>
+          <button class="key" type="button" data-say="CSS"><span>CSS</span></button>
+          <span class="well" aria-hidden="true"><span class="post"><span class="slot"></span></span></span>
+          <button class="key" type="button" data-say="JavaScript"><span>JS</span></button>
+          <button class="key" type="button" data-say="React"><span>React</span></button>
+          <button class="key" type="button" data-say="SQL"><span>SQL</span></button>
+          <button class="key" type="button" data-say="Python"><span>Python</span></button>
+          <button class="key" type="button" data-say="Git"><span>Git</span></button>
+          <button class="key" type="button" data-say="GitHub"><span>GitHub</span></button>
+          <a class="key yellow wide" href="#contact" data-say="Contact"><span>Contact</span></a>
+        </div>
+        <p class="screen"><output>Press a key</output></p>
       </div>
     </section>
 
-    <section class="skills" id="skills" aria-labelledby="skills-title">
-      <h2 id="skills-title">Skills</h2>
-      <ul data-inspect>
-        <li>HTML</li><li>CSS</li><li>JavaScript</li><li>React</li>
-        <li>SQL</li><li>Python</li><li>Git</li><li>GitHub</li>
-      </ul>
+    <dl class="facts" data-inspect>
+      <div><dt>My local time</dt><dd><time class="clock">UTC+8</time></dd></div>
+      <div><dt>Based in</dt><dd>Philippines</dd></div>
+      <div><dt>Focus</dt><dd>Front end</dd></div>
+      <div><dt>Status</dt><dd><span class="rec" aria-hidden="true"></span>Open to work</dd></div>
+    </dl>
+
+    <section id="work" data-label="Work">
+      <h2>Work</h2>
+      <!-- DRAFT: replace each bay with a real project before publishing -->
+      <div class="bays" data-inspect>
+        <article class="bay"><p>Main project goes here</p><p class="hint">Screenshot, name, one sentence, tools used</p></article>
+        <article class="bay"><p>Second project</p></article>
+        <article class="bay"><p>Third project</p></article>
+      </div>
     </section>
 
-    <section class="board" id="contact" aria-labelledby="contact-title">
-      <div class="tile dark mail" data-inspect>
-        <h2 id="contact-title">Say hello</h2>
+    <section id="about" data-label="About">
+      <h2>About</h2>
+      <div class="rows" data-inspect>
+        <div class="row"><h3>What I do</h3><p>I care about front-ends that help a product succeed, from the first build to keeping it running.</p></div>
+        <div class="row"><h3>How I grow</h3><p>I share what I learn about web development with other developers. Learning never really stops, and helping others is part of it.</p></div>
+        <div class="row"><h3>What’s next</h3><p>I’m open to job opportunities where I can contribute, learn and grow.</p></div>
+      </div>
+    </section>
+
+    <section id="stack" data-label="Stack">
+      <h2>Stack</h2>
+      <div class="rows" data-inspect>
+        <div class="row"><h3>Front end</h3><ul class="caps"><li class="cap">HTML</li><li class="cap">CSS</li><li class="cap">JavaScript</li><li class="cap">React</li></ul></div>
+        <div class="row"><h3>Data and scripting</h3><ul class="caps"><li class="cap">SQL</li><li class="cap">Python</li></ul></div>
+        <div class="row"><h3>Tools</h3><ul class="caps"><li class="cap">Git</li><li class="cap">GitHub</li></ul></div>
+      </div>
+    </section>
+
+    <section id="contact" data-label="Contact">
+      <h2>Contact</h2>
+      <div class="contact" data-inspect>
         <p class="email"><a href="mailto:gomez.johnandre023@gmail.com">gomez.johnandre023<wbr>@gmail.com</a></p>
         <div class="actions">
-          <button class="button copy" type="button" data-copy="gomez.johnandre023@gmail.com" hidden>Copy email</button>
+          <button class="cap copy" type="button" data-copy="gomez.johnandre023@gmail.com" hidden>Copy email</button>
+          <a class="cap" href="https://wa.me/639051446658">WhatsApp +63 905 144 6658</a>
           <p class="copy-status" role="status"></p>
         </div>
-      </div>
-      <a class="tile chat" href="https://wa.me/639051446658" data-inspect>
-        <span class="note">WhatsApp</span>
-        <span class="value">+63 905 144 6658</span>
-        <span class="note">Send a message</span>
-      </a>
-      <div class="tile place" data-inspect>
-        <p class="note">Location</p>
-        <p class="coords">8.48° N<br>124.65° E</p>
         <p>Cagayan de Oro City, Misamis Oriental, Philippines 9000</p>
       </div>
     </section>
   </main>
 
-  <footer class="foot">
-    <p>John Andre B. Gomez</p>
-    <a href="#top">Back to top</a>
-  </footer>
+  <!-- Corner objects. Original drawings in CSS, no photos or brand assets. -->
+  <div class="corner left" hidden>
+    <button class="grille" type="button" aria-pressed="false" aria-label="See through"><span class="dots" aria-hidden="true"></span></button>
+    <span class="caption" aria-hidden="true">See through</span>
+  </div>
+  <div class="corner right" hidden>
+    <div class="knob" role="slider" tabindex="0" aria-label="Page position" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+      <span class="marks" aria-hidden="true"></span>
+      <span class="dial" aria-hidden="true"><span class="slot"></span></span>
+    </div>
+    <span class="caption" aria-hidden="true">Turn to scroll</span>
+  </div>
 </body>
 </html>

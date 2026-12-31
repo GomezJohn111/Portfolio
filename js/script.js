@@ -1,88 +1,158 @@
-// Navbar turns into a capsule once the page leaves the very top.
+const root = document.documentElement;
+const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sections = [...document.querySelectorAll('section[data-label]')];
+document.querySelectorAll('.corner').forEach((el) => { el.hidden = false; });
+
+// ---- Navbar and knob both follow the scroll position ----
 const bar = document.querySelector('.bar');
 const links = [...document.querySelectorAll('.links a')];
-const sections = links.map((link) => document.querySelector(link.hash));
+const led = document.querySelector('.led');
+const knob = document.querySelector('.knob');
+const marks = document.querySelector('.marks');
+const SWEEP = 270; // degrees from the first stop to the last
 
-function onScroll() {
+sections.forEach((_, i) => {
+  const dot = document.createElement('i');
+  const angle = (-SWEEP / 2 + (SWEEP * i) / (sections.length - 1)) * Math.PI / 180;
+  dot.style.translate = `calc(var(--o) * ${(Math.sin(angle) * 0.415).toFixed(4)}) calc(var(--o) * ${(-Math.cos(angle) * 0.415).toFixed(4)})`;
+  marks.append(dot);
+});
+
+const maxScroll = () => root.scrollHeight - window.innerHeight;
+const stops = () => sections.map((s, i) => {
+  const top = i === 0 ? 0 : s.getBoundingClientRect().top + window.scrollY - 104;
+  return Math.min(top, maxScroll());
+});
+
+// Scroll position as a number between stops, e.g. 1.5 is halfway from Work to About.
+function position() {
+  const at = stops();
+  const y = window.scrollY;
+  for (let i = 1; i < at.length; i++) {
+    if (y < at[i]) return i - 1 + (y - at[i - 1]) / Math.max(1, at[i] - at[i - 1]);
+  }
+  return at.length - 1;
+}
+function scrollToPosition(p) {
+  const at = stops();
+  const i = Math.min(Math.floor(p), at.length - 2);
+  window.scrollTo({ top: at[i] + (at[i + 1] - at[i]) * (p - i), behavior: 'instant' });
+}
+
+function update() {
   bar.classList.toggle('is-capsule', window.scrollY > 16);
+  const p = position();
+  const now = Math.round(p);
+  root.style.setProperty('--turn', `${-SWEEP / 2 + (SWEEP * p) / (sections.length - 1)}deg`);
+  knob.setAttribute('aria-valuenow', now);
+  knob.setAttribute('aria-valuetext', sections[now].dataset.label);
+  [...marks.children].forEach((dot, i) => dot.classList.toggle('on', i === now));
 
-  const line = window.innerHeight * 0.4;
-  const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-  let current = sections.filter((s) => s.getBoundingClientRect().top <= line).pop();
-  if (atEnd) current = sections[sections.length - 1];
+  led.style.opacity = now ? 1 : 0;
   links.forEach((link, i) => {
-    if (sections[i] === current) link.setAttribute('aria-current', 'true');
-    else link.removeAttribute('aria-current');
+    if (i + 1 === now) {
+      link.setAttribute('aria-current', 'true');
+      led.style.transform = `translateX(${link.parentElement.offsetLeft + link.offsetWidth / 2}px)`;
+    } else link.removeAttribute('aria-current');
   });
 }
-window.addEventListener('scroll', onScroll, { passive: true });
-window.addEventListener('resize', onScroll);
-onScroll();
+window.addEventListener('scroll', update, { passive: true });
+window.addEventListener('resize', update);
+document.fonts?.ready.then(update);
+update();
 
-// "Building ..." steps through once, then rests on the first word.
-const word = document.querySelector('.building-word');
-if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const words = word.dataset.words.split(',');
-  let step = 0;
-  const timer = setInterval(() => {
-    step += 1;
-    word.textContent = words[step % words.length];
-    if (step === words.length) clearInterval(timer);
-  }, 1100);
-}
+// ---- Knob: drag to turn, click for the next stop, arrow keys to step ----
+let drag = null;
+const pointerAngle = (e) => {
+  const r = knob.getBoundingClientRect();
+  return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI;
+};
+const go = (i) => sections[Math.max(0, Math.min(sections.length - 1, i))].scrollIntoView();
 
-// See-through mode: label each block with its tag and rendered size.
-const toggle = document.querySelector('.xray-toggle');
+knob.addEventListener('pointerdown', (e) => {
+  knob.setPointerCapture(e.pointerId);
+  drag = { last: pointerAngle(e), p: position(), moved: 0 };
+});
+knob.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const a = pointerAngle(e);
+  const step = ((a - drag.last + 540) % 360) - 180;
+  drag.last = a;
+  drag.moved += Math.abs(step);
+  if (drag.moved < 4) return;
+  drag.p = Math.max(0, Math.min(sections.length - 1, drag.p + step * (sections.length - 1) / SWEEP));
+  scrollToPosition(drag.p);
+});
+knob.addEventListener('pointerup', () => {
+  if (drag && drag.moved < 4) {
+    const now = Math.round(position());
+    go(now === sections.length - 1 ? 0 : now + 1);
+  }
+  drag = null;
+});
+knob.addEventListener('pointercancel', () => { drag = null; });
+knob.addEventListener('keydown', (e) => {
+  const now = Math.round(position());
+  const to = { ArrowRight: now + 1, ArrowUp: now + 1, ArrowLeft: now - 1, ArrowDown: now - 1, Home: 0, End: sections.length - 1 }[e.key];
+  if (to === undefined) return;
+  e.preventDefault();
+  go(to);
+});
+
+// ---- Dotted key: see-through mode ----
+const grille = document.querySelector('.grille');
+const eye = ['.......', '..###..', '.#...#.', '#..#..#', '.#...#.', '..###..', '.......'];
+eye.forEach((row, y) => [...row].forEach((c, x) => {
+  const dot = document.createElement('i');
+  if (c === '#') dot.className = 'on';
+  if ((x === 0 || x === 6) && (y === 0 || y === 6)) dot.className = 'gone';
+  grille.firstElementChild.append(dot);
+}));
+
 const blocks = [...document.querySelectorAll('[data-inspect]')];
-
-function describe(el) {
-  const tag = el.tagName.toLowerCase();
-  const own = el.classList[el.classList.length - 1];
-  const name = own ? '.' + own : '';
-  const size = `${Math.round(el.offsetWidth)} × ${Math.round(el.offsetHeight)}`;
-  return `<${tag}${name}> ${size}`;
-}
-
 function label() {
   const on = document.body.classList.contains('xray');
   blocks.forEach((el) => {
     let chip = el.querySelector(':scope > .inspect-tag');
     if (!on) return chip?.remove();
     if (!chip) {
-      chip = document.createElement('span');
+      chip = document.createElement(el.tagName === 'DL' ? 'div' : 'span');
       chip.className = 'inspect-tag';
       chip.setAttribute('aria-hidden', 'true');
       el.append(chip);
     }
-    chip.textContent = describe(el);
+    chip.textContent = `<${el.tagName.toLowerCase()}.${el.classList[0]}> ${el.offsetWidth} × ${el.offsetHeight}`;
   });
 }
-
-toggle.hidden = false;
-toggle.addEventListener('click', () => {
-  const on = document.body.classList.toggle('xray');
-  toggle.setAttribute('aria-pressed', String(on));
+grille.addEventListener('click', () => {
+  grille.setAttribute('aria-pressed', String(document.body.classList.toggle('xray')));
   label();
 });
 window.addEventListener('resize', label);
 
-// Clock: the time in Cagayan de Oro, with a red dot stepping round the seconds.
-const time = document.querySelector('.time time');
-const second = document.querySelector('.second');
-const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ---- Keypad: keys report to the little screen ----
+const screen = document.querySelector('.screen output');
+const keys = [...document.querySelectorAll('.key')];
+keys.forEach((key) => {
+  const say = () => { screen.textContent = key.dataset.say; };
+  key.addEventListener('pointerenter', say);
+  key.addEventListener('focus', say);
+  key.addEventListener('click', say);
+});
+// One ripple across the keys on load.
+if (!still) keys.forEach((key, i) => {
+  setTimeout(() => key.classList.add('down'), 350 + i * 70);
+  setTimeout(() => key.classList.remove('down'), 480 + i * 70);
+});
+
+// ---- Clock ----
+const clock = document.querySelector('.clock');
 const format = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-
-function tick() {
-  const now = new Date();
-  time.textContent = format.format(now);
-  time.dateTime = now.toISOString();
-  second.style.transform = `rotate(${now.getSeconds() * 6}deg)`;
-}
-if (!still) second.removeAttribute('hidden');
+const tick = () => { clock.textContent = format.format(new Date()); };
 tick();
-setInterval(tick, 1000);
+setInterval(tick, 5000);
 
-// Copy the email address.
+// ---- Copy email ----
 const copy = document.querySelector('.copy');
 const status = document.querySelector('.copy-status');
 if (navigator.clipboard) {

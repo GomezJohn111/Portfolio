@@ -23,90 +23,82 @@
         <li><a href="#contact">Contact</a></li>
         <li class="led" aria-hidden="true"></li>
       </ul>
-      <a class="pill" href="mailto:gomez.johnandre023@gmail.com">Email me</a>
+      <a class="pill" href="mailto:gomez.johnandre023@gmail.com">Send an Email</a>
     </nav>
   </header>
 
-  <main id="main" class="sheet">
+  <main id="main">
     <section class="hero" id="top">
-      <h1 class="sign panel" data-panel="name"><span class="sr">John Andre Gomez</span></h1>
-      <div class="cells">
-        <div class="intro">
-          <p class="lead">Front-end developer in Cagayan de Oro. I&nbsp;build and manage websites and web apps.</p>
-        </div>
-        <dl class="facts">
-          <div><dt>Status</dt><dd><span class="dot" aria-hidden="true"></span>Open to work</dd></div>
-          <div><dt>My local time</dt><dd><time class="clock">UTC+8</time></dd></div>
-        </dl>
-        <button class="knob" type="button" aria-pressed="false" hidden>
-          <span class="dial" aria-hidden="true"><span class="cap"></span></span>
-          <span class="knob-label">See through</span>
-        </button>
-      </div>
+      <h1 class="panel" data-panel="name"><span class="sr">John Andre Gomez</span></h1>
+      <p class="lead">Front-end developer in Cagayan de Oro. I&nbsp;build and manage websites and web apps.</p>
     </section>
 
-    <section class="row" id="work">
-      <h2>Work</h2>
-      <!-- To add a project, copy one article. data-icon is the drawing on its display: "browser", or one or two characters. -->
-      <div class="projects">
-        <article>
-          <div class="panel" data-panel="icon" data-icon="browser"></div>
+    <!-- One line runs from the knob to the email button. Everything between hangs off it. -->
+    <div class="line">
+      <span class="track" aria-hidden="true"><span class="runner"></span></span>
+
+      <button class="knob" type="button" aria-pressed="false" aria-label="See through" hidden>
+        <span class="dial" aria-hidden="true"><span class="cap"></span></span>
+        <span class="knob-label" aria-hidden="true">See through</span>
+      </button>
+
+      <section id="work">
+        <h2>Work</h2>
+        <!-- To add a project, copy one article. Sides alternate by themselves.
+             data-icon is the drawing in the frame: "browser", or one or two characters. -->
+        <article class="stop">
+          <div class="frame panel" data-panel="icon" data-icon="browser"></div>
           <div class="text">
             <h3>This website</h3>
-            <p>Drawn with small dot displays that are worked out in the browser, with no libraries and no images.</p>
+            <p>One line, a few dots and nothing else. The drawings are worked out in the browser, with no libraries and no images.</p>
             <p class="note">HTML, CSS, JavaScript</p>
           </div>
         </article>
-        <article>
-          <div class="panel" data-panel="icon" data-icon="?"></div>
+        <article class="stop">
+          <div class="frame panel" data-panel="icon" data-icon="?"></div>
           <div class="text">
             <h3>Your project</h3>
             <p>This slot is open. If you have a website or web app that needs building or looking after, tell me about it.</p>
-            <p class="note"><a href="mailto:gomez.johnandre023@gmail.com">Email me about it</a></p>
           </div>
         </article>
-      </div>
-    </section>
+      </section>
 
-    <section class="row" id="experience">
-      <h2>Experience</h2>
-      <!-- DRAFT: fill in the "Year" entries, newest first -->
-      <ol class="timeline">
-        <li>
-          <p class="when">Now</p>
-          <div><h3>Open to job opportunities</h3><p>Looking for a role where I can contribute, learn and grow.</p></div>
-        </li>
-        <li class="draft">
-          <p class="when">Year</p>
-          <div><h3>Add a role or course</h3><p>Add the company or school, and one thing you did there.</p></div>
-        </li>
-        <li class="draft">
-          <p class="when">Year</p>
-          <div><h3>Add a role or course</h3><p>Add the company or school, and one thing you did there.</p></div>
-        </li>
-      </ol>
-    </section>
+      <section id="experience">
+        <h2>Experience</h2>
+        <!-- DRAFT: fill in the "Year" entries, newest first -->
+        <ol>
+          <li class="year now">
+            <p class="when">Now</p>
+            <div class="text"><h3>Open to job opportunities</h3><p>Looking for a role where I can contribute, learn and grow.</p></div>
+          </li>
+          <li class="year draft">
+            <p class="when">Year</p>
+            <div class="text"><h3>Add a role or course</h3><p>Add the company or school, and one thing you did there.</p></div>
+          </li>
+          <li class="year draft">
+            <p class="when">Year</p>
+            <div class="text"><h3>Add a role or course</h3><p>Add the company or school, and one thing you did there.</p></div>
+          </li>
+        </ol>
+      </section>
 
-    <section class="row" id="activity">
-      <div class="side">
+      <section id="github">
         <h2>GitHub</h2>
-        <p class="legend"></p>
-        <p class="source" data-state="loading" role="status"><span class="lamp" aria-hidden="true"></span><span class="source-text">Reading GitHub…</span></p>
-      </div>
-      <div>
-        <div class="panel" data-panel="activity"></div>
-        <ul class="feed"></ul>
-        <p class="note profile"><a href="https://github.com/GomezJohn111">See my GitHub profile</a></p>
-      </div>
-    </section>
+        <div class="calendar">
+          <svg class="year-dots" role="img" aria-label="Contribution calendar"></svg>
+          <div class="calendar-foot">
+            <p class="total" role="status">Reading GitHub…</p>
+            <a href="https://github.com/GomezJohn111">@GomezJohn111</a>
+          </div>
+        </div>
+      </section>
 
-    <section class="row" id="contact">
-      <h2>Contact</h2>
-      <div class="contact">
-        <p class="lead">Have a role or a project in mind?</p>
-        <a class="pill" href="mailto:gomez.johnandre023@gmail.com">gomez.johnandre023@gmail.com</a>
-      </div>
-    </section>
+      <section id="contact">
+        <h2>Contact</h2>
+        <p class="ask">Have a role or a project in mind?</p>
+        <a class="pill big" href="mailto:gomez.johnandre023@gmail.com">Send an Email</a>
+      </section>
+    </div>
   </main>
 </body>
 </html>

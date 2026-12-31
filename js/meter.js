@@ -1,114 +1,71 @@
-// Live public GitHub activity, read straight from GitHub's API. No key needed.
+// A year of GitHub contributions as a field of dots: the busier the day, the bigger the dot.
+// GitHub only gives this calendar to signed-in apps, so it is read from a free public mirror
+// that copies it from the profile page (github.com/grubersjoe/github-contributions-api).
 (() => {
   const USER = 'GomezJohn111';
-  const DAYS = 30; // GitHub's public feed goes back 30 days
-  const STORE = 'gh-activity-1';
-  const FRESH = 10 * 60 * 1000; // GitHub allows 60 keyless requests an hour, so reuse answers
+  const SOURCE = `https://github-contributions-api.jogruber.de/v4/${USER}?y=last`;
+  const STORE = 'gh-year-1';
+  const FRESH = 60 * 60 * 1000; // the mirror itself refreshes once an hour
+  const RADIUS = [0.09, 0.17, 0.25, 0.33, 0.42];
 
-  const section = document.querySelector('#activity');
-  const source = section.querySelector('.source');
-  const legend = section.querySelector('.legend');
-  const feed = section.querySelector('.feed');
-
-  const say = (state, text) => {
-    source.dataset.state = state;
-    source.querySelector('.source-text').textContent = text;
+  const svg = document.querySelector('.year-dots');
+  const total = document.querySelector('.total');
+  const day = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const make = (name, attributes) => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', name);
+    Object.entries(attributes).forEach(([key, value]) => el.setAttribute(key, value));
+    return el;
   };
-  const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
-  const ago = (time) => {
-    const minutes = Math.round((time - Date.now()) / 60000);
-    if (minutes > -60) return relative.format(minutes, 'minute');
-    if (minutes > -1440) return relative.format(Math.round(minutes / 60), 'hour');
-    return relative.format(Math.round(minutes / 1440), 'day');
-  };
+  const plural = (n) => `${n.toLocaleString('en')} ${n === 1 ? 'contribution' : 'contributions'}`;
 
-  function describe(event) {
-    const repo = event.repo.toLowerCase().startsWith(`${USER.toLowerCase()}/`) ? event.repo.slice(USER.length + 1) : event.repo;
-    const what = {
-      PushEvent: 'Pushed to',
-      CreateEvent: `Created a ${event.kind || 'branch'} in`,
-      DeleteEvent: `Deleted a ${event.kind || 'branch'} in`,
-      PullRequestEvent: event.action === 'opened' ? 'Opened a pull request in' : 'Updated a pull request in',
-      PullRequestReviewEvent: 'Reviewed a pull request in',
-      IssuesEvent: event.action === 'opened' ? 'Opened an issue in' : 'Updated an issue in',
-      IssueCommentEvent: 'Commented in',
-      WatchEvent: 'Starred',
-      ForkEvent: 'Forked',
-      ReleaseEvent: 'Published a release in',
-      PublicEvent: 'Made public',
-    }[event.type] || 'Was active in';
-    return `${what} ${repo}`;
-  }
-
-  function render(events) {
-    const today = new Date();
-    const keys = Array.from({ length: DAYS }, (_, i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - (DAYS - 1 - i)).toDateString());
-    const counts = new Array(DAYS).fill(0);
-    const recent = events.filter((event) => {
-      const i = keys.indexOf(new Date(event.at).toDateString());
-      if (i >= 0) counts[i] += 1;
-      return i >= 0;
-    });
-    const per = Board.show('activity', { counts });
-    const active = counts.filter(Boolean).length;
-    const total = document.createElement('b');
-    total.textContent = `${recent.length >= 300 ? '300+' : recent.length} public ${recent.length === 1 ? 'event' : 'events'}`;
-    legend.replaceChildren(total, ` on ${active} ${active === 1 ? 'day' : 'days'}. Each block is ${per === 1 ? 'one event' : `up to ${per} events`}, and today is orange.`);
-
-    feed.replaceChildren(...recent.slice(0, 3).map((event) => {
-      const row = document.createElement('li');
-      const what = document.createElement('span');
-      const when = document.createElement('span');
-      what.textContent = describe(event);
-      when.textContent = ago(new Date(event.at));
-      row.append(what, when);
-      return row;
+  function draw(days) {
+    // Columns are weeks, rows are Sunday to Saturday, as on GitHub.
+    const lead = new Date(days[0].date).getUTCDay();
+    const weeks = Math.ceil((days.length + lead) / 7);
+    svg.setAttribute('viewBox', `0 0 ${weeks} 7`);
+    svg.replaceChildren(...days.map(({ date, count, level }, i) => {
+      const cell = i + lead;
+      const dot = make('circle', { cx: Math.floor(cell / 7) + 0.5, cy: (cell % 7) + 0.5, r: RADIUS[level] ?? RADIUS[0], class: `l${level}${i === days.length - 1 ? ' today' : ''}` });
+      if (count !== undefined) {
+        const title = make('title', {});
+        title.textContent = `${plural(count)} on ${day.format(new Date(date))}`;
+        dot.append(title);
+      }
+      return dot;
     }));
-    if (!recent.length) {
-      const row = document.createElement('li');
-      row.textContent = 'No public activity in the last 30 days.';
-      feed.append(row);
-    }
+  }
+  function show(days) {
+    draw(days);
+    const text = `${plural(days.reduce((sum, d) => sum + d.count, 0))} in the last year`;
+    total.textContent = text;
+    svg.setAttribute('aria-label', `Contribution calendar: ${text}`);
+  }
+  function blank() {
+    draw(Array.from({ length: 365 }, (_, i) => ({ date: new Date(Date.now() - (364 - i) * 864e5).toISOString().slice(0, 10), level: 0 })));
   }
 
   const read = () => { try { return JSON.parse(localStorage.getItem(STORE)); } catch { return null; } };
-  const keep = (data) => { try { localStorage.setItem(STORE, JSON.stringify(data)); } catch { /* private mode */ } };
-
-  async function download() {
-    const events = [];
-    for (let page = 1; page <= 3; page += 1) {
-      const answer = await fetch(`https://api.github.com/users/${USER}/events/public?per_page=100&page=${page}`, { headers: { Accept: 'application/vnd.github+json' } });
-      if (!answer.ok) throw new Error(answer.status === 403 || answer.status === 429 ? 'limit' : 'down');
-      const list = await answer.json();
-      events.push(...list.map((e) => ({ type: e.type, repo: e.repo.name, at: e.created_at, action: e.payload?.action, kind: e.payload?.ref_type })));
-      if (list.length < 100) break;
-    }
-    return events;
-  }
+  const keep = (days) => { try { localStorage.setItem(STORE, JSON.stringify({ at: Date.now(), days })); } catch { /* private mode */ } };
 
   async function load() {
     const saved = read();
-    if (saved && Date.now() - saved.at < FRESH) {
-      render(saved.events);
-      say('live', `Live from GitHub, checked ${ago(saved.at)}`);
-      return;
-    }
+    if (saved) show(saved.days);
+    if (saved && Date.now() - saved.at < FRESH) return;
     try {
-      const events = await download();
-      keep({ at: Date.now(), events });
-      render(events);
-      say('live', 'Live from GitHub, checked just now');
-    } catch (error) {
-      if (saved) {
-        render(saved.events);
-        say('stale', `GitHub didn’t answer. Showing figures from ${ago(saved.at)}.`);
-      } else {
-        Board.show('activity', { failed: true });
-        say('error', error.message === 'limit' ? 'GitHub’s hourly limit is used up. Try again later.' : 'GitHub didn’t answer. My profile link still works.');
-      }
+      const answer = await fetch(SOURCE);
+      if (!answer.ok) throw new Error(answer.status);
+      const { contributions } = await answer.json();
+      const today = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+      const days = contributions.filter((d) => d.date <= today).sort((a, b) => a.date.localeCompare(b.date));
+      if (!days.length) throw new Error('empty');
+      keep(days);
+      show(days);
+    } catch {
+      if (!saved) total.textContent = 'The calendar isn’t loading right now. See my profile instead.';
     }
   }
 
+  blank();
   load();
   setInterval(() => { if (!document.hidden) load(); }, FRESH);
 })();

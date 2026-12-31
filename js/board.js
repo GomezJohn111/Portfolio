@@ -1,9 +1,9 @@
-// Small flip-dot displays. Every disc has a colour on show and a colour it is flipping to.
+// Drawings and lettering made of flip-dots. Every disc has a colour on show and a colour it is flipping to.
 window.Board = (() => {
   const OFF = 0; const GREY = 1; const INK = 2; const ORANGE = 3;
-  // The name sign is a black display. The others are light ones, printed in black.
-  const DARK = ['#242424', '#6e7172', '#ffffff', '#f0512a'];
-  const LIGHT = ['#dbdddd', '#a4a8a8', '#111111', '#f0512a'];
+  const COLOURS = ['#e3e5e5', '#a4a8a8', '#0c0c0c', '#f0512a'];
+  // The name sits straight on the page, so its unused discs are clear.
+  const CLEAR = ['transparent', '#a4a8a8', '#0c0c0c', '#f0512a'];
   const FLIP = 260; // ms for one disc to turn over
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -22,13 +22,12 @@ window.Board = (() => {
     constructor(el) {
       this.el = el;
       this.kind = el.dataset.panel;
-      this.colours = this.kind === 'name' ? DARK : LIGHT;
+      this.colours = this.kind === 'name' ? CLEAR : COLOURS;
       this.canvas = document.createElement('canvas');
       this.canvas.setAttribute('aria-hidden', 'true');
       el.append(this.canvas);
       this.ctx = this.canvas.getContext('2d');
       this.seen = false;
-      this.data = {};
       new ResizeObserver(() => { if (this.el.clientWidth !== this.width || this.tall !== innerHeight) this.layout(); }).observe(el);
       // Each display turns its discs once, when it first comes into view.
       new IntersectionObserver(([entry], watcher) => {
@@ -139,41 +138,28 @@ window.Board = (() => {
 
   // How many discs each kind of display has: [across, down]
   const SIZES = {
-    name: (p) => (p.wide ? [99, 13] : [61, 20]),
-    icon: () => [46, 26],
-    activity: (p) => (p.wide ? [121, 26] : [61, 24]),
+    name(p) {
+      // "JOHN ANDRE" at double size is exactly as wide as "GOMEZ" at quadruple size.
+      p.stretch = innerHeight < 760 ? [2, 3] : [2, 4];
+      return p.wide ? [118, 7 * (p.stretch[0] + p.stretch[1]) + 4] : [58, 48];
+    },
+    icon: () => [46, 28],
   };
-
-  const eventsPerBlock = (p) => Math.ceil(Math.max(1, ...(p.data.counts || [0])) / Math.floor((p.rows - 3) / (p.wide ? 3 : 2)));
 
   const DRAW = {
     name(p) {
-      if (p.wide) p.write('JOHN ANDRE GOMEZ', 2, 3, 1, 1);
-      else { p.write('JOHN ANDRE', 1, 2, 1, 1); p.write('GOMEZ', 1, 11, 1, 1); }
+      if (p.wide) {
+        const [a, b] = p.stretch;
+        p.write('JOHN ANDRE', 0, 0, 2, a); p.write('GOMEZ', 0, 4 + 7 * a, 4, b);
+      } else ['JOHN', 'ANDRE', 'GOMEZ'].forEach((line, i) => p.write(line, 0, i * 17, 2, 2));
     },
     icon(p) {
       const { icon } = p.el.dataset;
-      if (icon !== 'browser') return p.write(icon, Math.round((46 - (icon.length * 6 - 1) * 2) / 2), 6, 2, 2);
+      if (icon !== 'browser') return p.write(icon, Math.round((46 - (icon.length * 6 - 1) * 2) / 2), 7, 2, 2);
       p.box(8, 4, 30, 1, INK); p.box(8, 21, 30, 1, INK); p.box(7, 5, 1, 16, INK); p.box(38, 5, 1, 16, INK); p.box(8, 8, 30, 1, INK);
       [ORANGE, GREY, GREY].forEach((c, k) => p.box(9 + k * 2, 6, 1, 1, c));
       p.box(11, 11, 12, 1, INK); p.box(11, 13, 9, 1, GREY); p.box(11, 15, 10, 1, GREY); p.box(11, 18, 5, 1, ORANGE);
       p.box(27, 11, 8, 8, GREY);
-    },
-    activity(p) {
-      const { counts, failed } = p.data;
-      const floor = p.rows - 2;
-      if (failed) return p.write('NO DATA', p.wide ? 2 : 1, p.wide ? 9 : 12, p.wide ? 2 : 1, p.wide ? 2 : 1, GREY);
-      const w = p.wide ? 3 : 1; const least = p.wide ? 3 : 2;
-      const most = Math.max(1, ...(counts || [0])); const space = floor - 1;
-      const per = eventsPerBlock(p);
-      // Quiet months get taller blocks, so the chart fills its display.
-      const step = Math.max(least, Math.min(p.wide ? 6 : 5, Math.floor(space / Math.ceil(most / per))));
-      for (let day = 0; day < 30; day += 1) {
-        const x = 1 + day * (w + 1);
-        const n = counts ? Math.ceil(counts[day] / per) : 0;
-        if (!n) p.box(x, floor - 1, w, 1, GREY);
-        for (let k = 0; k < n; k += 1) p.box(x, floor - (k + 1) * step + 1, w, step - 1, day === 29 ? ORANGE : INK);
-      }
     },
   };
 
@@ -181,12 +167,6 @@ window.Board = (() => {
   panels.forEach((p) => p.layout());
 
   return {
-    show(kind, data) {
-      const p = panels.find((panel) => panel.kind === kind);
-      p.data = data;
-      p.refresh(true);
-      return eventsPerBlock(p);
-    },
     seeThrough(on) {
       xray = on;
       panels.forEach((p) => { p.atlas = p.sprites(); for (let i = 0; i < p.shown.length; i += 1) p.paint(i, p.shown[i], 1); });

@@ -1,10 +1,10 @@
 # Portfolio
 
-Personal portfolio of John Andre B. Gomez, one ruled sheet with small flip-dot displays. Plain HTML, CSS and JavaScript with no build step: open `index.html`.
+Personal portfolio of John Andre B. Gomez, one line down the page and small flip-dot drawings. Plain HTML, CSS and JavaScript with no build step: open `index.html`.
 
 - `js/board.js`: the flip-dot displays and what each one draws
-- `js/script.js`: navbar, knob and see-through mode, clock
-- `js/meter.js`: live public GitHub activity (no key; GitHub allows 60 requests an hour per visitor)
+- `js/script.js`: navbar, knob and see-through mode
+- `js/meter.js`: a year of GitHub contributions, read from github-contributions-api.jogruber.de (free, no key, refreshed hourly)
 - `css/style.css`: all styles
 - `assets/`: cursors and self-hosted fonts, each font with its license
 

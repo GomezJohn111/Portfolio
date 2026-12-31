@@ -2,7 +2,7 @@
 const bar = document.querySelector('.bar');
 const led = document.querySelector('.led');
 const links = [...document.querySelectorAll('.links a')];
-const sections = [...document.querySelectorAll('main > section')];
+const sections = [...document.querySelectorAll('main section')];
 
 function update() {
   bar.classList.toggle('is-capsule', window.scrollY > 16);
@@ -24,7 +24,7 @@ update();
 
 // ---- Knob: see-through mode ----
 const knob = document.querySelector('.knob');
-const blocks = [...document.querySelectorAll('.panel, .cells, .projects, .timeline, .contact')];
+const blocks = [...document.querySelectorAll('.panel, .text, .calendar')];
 knob.hidden = false;
 
 function label() {
@@ -48,10 +48,3 @@ knob.addEventListener('click', () => {
   label();
 });
 window.addEventListener('resize', label);
-
-// ---- Clock ----
-const clock = document.querySelector('.clock');
-const format = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-const tick = () => { clock.textContent = format.format(new Date()); };
-tick();
-setInterval(tick, 5000);

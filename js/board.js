@@ -1,7 +1,9 @@
 // Small flip-dot displays. Every disc has a colour on show and a colour it is flipping to.
 window.Board = (() => {
-  const OFF = 0; const GREY = 1; const WHITE = 2; const ORANGE = 3; const RED = 4;
-  const COLOURS = ['#191919', '#5c5f5f', '#f7f7f7', '#f0512a', '#d71921'];
+  const OFF = 0; const GREY = 1; const INK = 2; const ORANGE = 3;
+  // The name sign is a black display. The others are light ones, printed in black.
+  const DARK = ['#242424', '#6e7172', '#ffffff', '#f0512a'];
+  const LIGHT = ['#dbdddd', '#a4a8a8', '#111111', '#f0512a'];
   const FLIP = 260; // ms for one disc to turn over
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -20,6 +22,7 @@ window.Board = (() => {
     constructor(el) {
       this.el = el;
       this.kind = el.dataset.panel;
+      this.colours = this.kind === 'name' ? DARK : LIGHT;
       this.canvas = document.createElement('canvas');
       this.canvas.setAttribute('aria-hidden', 'true');
       el.append(this.canvas);
@@ -89,16 +92,16 @@ window.Board = (() => {
       // One row per colour, one column per stage of the turn.
       const size = Math.round(this.cell * this.dpr);
       const atlas = document.createElement('canvas');
-      atlas.width = size * 6; atlas.height = size * COLOURS.length;
+      atlas.width = size * 6; atlas.height = size * this.colours.length;
       const a = atlas.getContext('2d');
-      COLOURS.forEach((colour, c) => {
+      this.colours.forEach((colour, c) => {
         for (let f = 0; f < 6; f += 1) {
           a.save();
           a.translate((f + 0.5) * size, (c + 0.5) * size);
           a.rotate(-Math.PI / 4);
           a.scale(Math.max(0.12, f / 5), 1);
-          a.beginPath(); a.arc(0, 0, size * (xray ? 0.34 : c ? 0.45 : 0.38), 0, 7);
-          if (xray) { a.strokeStyle = c ? colour : '#4a4c4c'; a.lineWidth = Math.max(1, size * (c ? 0.2 : 0.08)); a.stroke(); } else { a.fillStyle = colour; a.fill(); }
+          a.beginPath(); a.arc(0, 0, size * (xray ? 0.34 : c ? 0.44 : 0.3), 0, 7);
+          if (xray) { a.strokeStyle = c ? colour : this.colours[1]; a.lineWidth = Math.max(1, size * (c ? 0.18 : 0.06)); a.stroke(); } else { a.fillStyle = colour; a.fill(); }
           a.restore();
         }
       });
@@ -114,7 +117,7 @@ window.Board = (() => {
 
     put(across, y, colour) { const x = across + this.inset; if (x >= 0 && x < this.cols && y >= 0 && y < this.rows) this.goal[y * this.cols + x] = colour; }
     box(x, y, w, h, colour) { for (let j = 0; j < h; j += 1) for (let i = 0; i < w; i += 1) this.put(x + i, y + j, colour); }
-    write(text, x, y, sx, sy, colour = WHITE) {
+    write(text, x, y, sx, sy, colour = INK) {
       [...text].forEach((letter, n) => {
         const glyph = [...(FONT[letter] || FONT[' '])].map((c) => parseInt(c, 32));
         const on = (i, j) => i >= 0 && i < 5 && j >= 0 && j < 7 && (glyph[j] >> (4 - i)) & 1;
@@ -136,35 +139,25 @@ window.Board = (() => {
 
   // How many discs each kind of display has: [across, down]
   const SIZES = {
-    name(p, room) {
-      if (!p.wide) { p.stretch = 2; return [60, 50]; }
-      // "JOHN ANDRE" at double size is exactly as wide as "GOMEZ" at quadruple size.
-      // Short windows get squatter letters, so the bio stays in view.
-      const fits = Math.floor((innerHeight - 330) / (room / 122));
-      p.stretch = [[2, 4], [2, 3], [2, 2]].find(([a, b]) => 7 * (a + b) + 8 <= fits) || [1, 2];
-      return [122, 7 * (p.stretch[0] + p.stretch[1]) + 8];
-    },
-    icon: () => [44, 28],
-    activity: (p) => (p.wide ? [123, 32] : [63, 30]),
+    name: (p) => (p.wide ? [99, 13] : [61, 20]),
+    icon: () => [46, 26],
+    activity: (p) => (p.wide ? [121, 26] : [61, 24]),
   };
 
   const eventsPerBlock = (p) => Math.ceil(Math.max(1, ...(p.data.counts || [0])) / Math.floor((p.rows - 3) / (p.wide ? 3 : 2)));
 
   const DRAW = {
     name(p) {
-      if (p.wide) {
-        const [a, b] = p.stretch;
-        p.write('JOHN ANDRE', 2, 2, 2, a); p.write('GOMEZ', 2, 6 + 7 * a, 4, b);
-      } else ['JOHN', 'ANDRE', 'GOMEZ'].forEach((line, i) => p.write(line, 1, 1 + i * 17, 2, 2));
+      if (p.wide) p.write('JOHN ANDRE GOMEZ', 2, 3, 1, 1);
+      else { p.write('JOHN ANDRE', 1, 2, 1, 1); p.write('GOMEZ', 1, 11, 1, 1); }
     },
     icon(p) {
       const { icon } = p.el.dataset;
-      if (icon !== 'browser') return p.write(icon, Math.round((44 - (icon.length * 6 - 1) * 3) / 2), 3, 3, 3);
-      p.box(6, 3, 32, 1, WHITE); p.box(6, 24, 32, 1, WHITE); p.box(5, 4, 1, 20, WHITE); p.box(38, 4, 1, 20, WHITE);
-      p.box(6, 8, 32, 1, WHITE);
-      [RED, GREY, GREY].forEach((c, i) => p.box(8 + i * 3, 5, 2, 2, c));
-      p.box(9, 12, 15, 2, WHITE); p.box(9, 16, 11, 1, GREY); p.box(9, 18, 13, 1, GREY); p.box(9, 21, 6, 1, ORANGE);
-      p.box(27, 12, 8, 9, GREY);
+      if (icon !== 'browser') return p.write(icon, Math.round((46 - (icon.length * 6 - 1) * 2) / 2), 6, 2, 2);
+      p.box(8, 4, 30, 1, INK); p.box(8, 21, 30, 1, INK); p.box(7, 5, 1, 16, INK); p.box(38, 5, 1, 16, INK); p.box(8, 8, 30, 1, INK);
+      [ORANGE, GREY, GREY].forEach((c, k) => p.box(9 + k * 2, 6, 1, 1, c));
+      p.box(11, 11, 12, 1, INK); p.box(11, 13, 9, 1, GREY); p.box(11, 15, 10, 1, GREY); p.box(11, 18, 5, 1, ORANGE);
+      p.box(27, 11, 8, 8, GREY);
     },
     activity(p) {
       const { counts, failed } = p.data;
@@ -176,10 +169,10 @@ window.Board = (() => {
       // Quiet months get taller blocks, so the chart fills its display.
       const step = Math.max(least, Math.min(p.wide ? 6 : 5, Math.floor(space / Math.ceil(most / per))));
       for (let day = 0; day < 30; day += 1) {
-        const x = 2 + day * (w + 1);
+        const x = 1 + day * (w + 1);
         const n = counts ? Math.ceil(counts[day] / per) : 0;
         if (!n) p.box(x, floor - 1, w, 1, GREY);
-        for (let k = 0; k < n; k += 1) p.box(x, floor - (k + 1) * step + 1, w, step - 1, day === 29 ? RED : WHITE);
+        for (let k = 0; k < n; k += 1) p.box(x, floor - (k + 1) * step + 1, w, step - 1, day === 29 ? ORANGE : INK);
       }
     },
   };

@@ -53,7 +53,7 @@
     const active = counts.filter(Boolean).length;
     const total = document.createElement('b');
     total.textContent = `${recent.length >= 300 ? '300+' : recent.length} public ${recent.length === 1 ? 'event' : 'events'}`;
-    legend.replaceChildren(total, ` on ${active} ${active === 1 ? 'day' : 'days'}. Each block is ${per === 1 ? 'one event' : `up to ${per} events`}, and today is red.`);
+    legend.replaceChildren(total, ` on ${active} ${active === 1 ? 'day' : 'days'}. Each block is ${per === 1 ? 'one event' : `up to ${per} events`}, and today is orange.`);
 
     feed.replaceChildren(...recent.slice(0, 3).map((event) => {
       const row = document.createElement('li');

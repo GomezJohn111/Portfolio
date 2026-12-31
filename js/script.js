@@ -24,7 +24,7 @@ update();
 
 // ---- Knob: see-through mode ----
 const knob = document.querySelector('.knob');
-const blocks = [...document.querySelectorAll('.panel, .project, .timeline, .contact, .lead')];
+const blocks = [...document.querySelectorAll('.panel, .cells, .projects, .timeline, .contact')];
 knob.hidden = false;
 
 function label() {
@@ -48,3 +48,10 @@ knob.addEventListener('click', () => {
   label();
 });
 window.addEventListener('resize', label);
+
+// ---- Clock ----
+const clock = document.querySelector('.clock');
+const format = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const tick = () => { clock.textContent = format.format(new Date()); };
+tick();
+setInterval(tick, 5000);

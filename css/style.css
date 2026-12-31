@@ -28,7 +28,7 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
-body { font: 400 1.0625rem/1.55 var(--sans); background: radial-gradient(circle, #b3b7b7 1.5px, transparent 2px) 50% 28px / 64px 64px var(--page); color: var(--ink); overflow-x: clip; cursor: var(--arrow); }
+body { font: 400 1.0625rem/1.55 var(--sans); background: radial-gradient(circle, #b3b7b7 1.5px, transparent 2px) 50% 0 / 220px 220px var(--page); color: var(--ink); overflow-x: clip; cursor: var(--arrow); }
 a, button { cursor: var(--hand); -webkit-tap-highlight-color: transparent; }
 a { color: inherit; }
 ul, ol { list-style: none; }
@@ -144,6 +144,7 @@ h2 { position: relative; padding: 9px 22px; border: 1px solid var(--edge); borde
 .inspect-tag { position: absolute; top: 0; right: 0; z-index: 2; translate: 0 -100%; padding: 0 6px; background: #c93a16; color: #fff; font: 400 11px/1.6 var(--mono); letter-spacing: 0; white-space: nowrap; pointer-events: none; }
 
 @media (max-width: 760px) {
+  body { background-size: 170px 170px; }
   /* The line moves to the left edge, and everything sits to its right */
   main { width: calc(100% - 32px); }
   .hero { justify-items: start; padding-top: 96px; }

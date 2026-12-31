@@ -10,7 +10,6 @@
   <script defer src="js/board.js"></script>
   <script defer src="js/script.js"></script>
   <script defer src="js/meter.js"></script>
-  <script defer src="js/typing.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -24,84 +23,69 @@
         <li><a href="#contact">Contact</a></li>
         <li class="led" aria-hidden="true"></li>
       </ul>
-      <a class="cap cta" href="mailto:gomez.johnandre023@gmail.com">Email me</a>
+      <a class="pill" href="mailto:gomez.johnandre023@gmail.com">Email me</a>
     </nav>
   </header>
 
-  <!-- The display. Every section below has a clear window onto it, then a black plate with its text. -->
-  <canvas class="board" aria-hidden="true"></canvas>
-
   <main id="main">
-    <section class="scene" id="top" data-scene="name">
-      <div class="window"><h1>John Andre Gomez</h1></div>
-      <div class="plate hero-plate">
-        <p class="lead"><span>Front-end developer in Cagayan de Oro.</span> <span>I build and manage websites and web apps.</span></p>
+    <section class="hero" id="top">
+      <h1 class="panel" data-panel="name"><span class="sr">John Andre Gomez</span></h1>
+      <div class="hero-row">
+        <p class="lead">Front-end developer in Cagayan de Oro. I&nbsp;build and manage websites and web apps.</p>
+        <button class="knob" type="button" aria-pressed="false" hidden>
+          <span class="dial" aria-hidden="true"><span class="cap"></span></span>
+          <span class="knob-label">See through</span>
+        </button>
       </div>
     </section>
 
-    <section class="scene" id="work" data-scene="work">
-      <div class="window"></div>
-      <div class="plate">
-        <h2>Work</h2>
-        <!-- To add a project, copy one .item. data-board is what the display shows:
-             a short word (use | where a phone should break the line), or "site" for the browser drawing. -->
-        <div class="picker" data-for="work">
-          <article class="item is-on" data-board="site">
-            <button type="button" aria-expanded="true" aria-controls="w1">This website</button>
-            <div class="detail" id="w1">
-              <p>One display draws the whole site. Every disc is worked out in the browser, with no libraries and no images.</p>
-              <p class="note">HTML, CSS, JavaScript</p>
-            </div>
-          </article>
-          <article class="item" data-board="YOU?">
-            <button type="button" aria-expanded="false" aria-controls="w2">Your project</button>
-            <div class="detail" id="w2">
-              <p>This slot is open. If you have a website or web app that needs building or looking after, tell me about it.</p>
-              <p class="note"><a href="mailto:gomez.johnandre023@gmail.com">Email me about it</a></p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="scene" id="experience" data-scene="experience">
-      <div class="window"></div>
-      <div class="plate">
-        <h2>Experience</h2>
-        <!-- DRAFT: fill in the entries, newest first. data-board is the year shown on the display. -->
-        <div class="picker rail" data-for="experience">
-          <article class="item is-on" data-board="NOW*">
-            <button type="button" aria-expanded="true" aria-controls="e1">Now</button>
-            <div class="detail" id="e1">
-              <h3>Open to job opportunities</h3>
-              <p>Looking for a role where I can contribute, learn and grow.</p>
-            </div>
-          </article>
-          <article class="item draft" data-board="20??">
-            <button type="button" aria-expanded="false" aria-controls="e2">Add year</button>
-            <div class="detail" id="e2">
-              <h3>Add a role or course</h3>
-              <p>Add the company or school, and one thing you did there.</p>
-            </div>
-          </article>
-          <article class="item draft" data-board="20??">
-            <button type="button" aria-expanded="false" aria-controls="e3">Add year</button>
-            <div class="detail" id="e3">
-              <h3>Add a role or course</h3>
-              <p>Add the company or school, and one thing you did there.</p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="scene" id="activity" data-scene="activity">
-      <div class="window"></div>
-      <div class="plate split">
+    <section id="work">
+      <h2>Work</h2>
+      <!-- To add a project, copy one article. data-icon is the drawing on its small display: "browser", or one or two characters. -->
+      <article class="project">
+        <div class="panel" data-panel="icon" data-icon="browser"></div>
         <div>
-          <h2>Last 30 days on GitHub</h2>
-          <p class="source" data-state="loading" role="status"><span class="lamp" aria-hidden="true"></span><span class="source-text">Reading GitHub…</span></p>
+          <h3>This website</h3>
+          <p>Designed around small flip-dot displays. Every disc is worked out in the browser, with no libraries and no images.</p>
+          <p class="note">HTML, CSS, JavaScript</p>
+        </div>
+      </article>
+      <article class="project">
+        <div class="panel" data-panel="icon" data-icon="?"></div>
+        <div>
+          <h3>Your project</h3>
+          <p>This slot is open. If you have a website or web app that needs building or looking after, tell me about it.</p>
+          <p class="note"><a href="mailto:gomez.johnandre023@gmail.com">Email me about it</a></p>
+        </div>
+      </article>
+    </section>
+
+    <section id="experience">
+      <h2>Experience</h2>
+      <!-- DRAFT: fill in the "Year" entries, newest first -->
+      <ol class="timeline">
+        <li class="now">
+          <p class="when">Now</p>
+          <div><h3>Open to job opportunities</h3><p>Looking for a role where I can contribute, learn and grow.</p></div>
+        </li>
+        <li class="draft">
+          <p class="when">Year</p>
+          <div><h3>Add a role or course</h3><p>Add the company or school, and one thing you did there.</p></div>
+        </li>
+        <li class="draft">
+          <p class="when">Year</p>
+          <div><h3>Add a role or course</h3><p>Add the company or school, and one thing you did there.</p></div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="activity">
+      <h2>Last 30 days on GitHub</h2>
+      <div class="panel" data-panel="activity"></div>
+      <div class="activity-row">
+        <div>
           <p class="legend"></p>
+          <p class="source" data-state="loading" role="status"><span class="lamp" aria-hidden="true"></span><span class="source-text">Reading GitHub…</span></p>
         </div>
         <div>
           <ul class="feed"></ul>
@@ -110,45 +94,10 @@
       </div>
     </section>
 
-    <section class="scene" id="typing" data-scene="typing">
-      <div class="window"></div>
-      <div class="plate split typing">
-        <div class="typing-side">
-          <h2>How fast are you?</h2>
-          <fieldset class="sounds">
-            <legend>Pick a key sound</legend>
-            <label><input type="radio" name="sound" value="thocky" checked><span>Thocky</span></label>
-            <label><input type="radio" name="sound" value="creamy"><span>Creamy</span></label>
-            <label><input type="radio" name="sound" value="clacky"><span>Clacky</span></label>
-            <label><input type="radio" name="sound" value="clicky"><span>Clicky</span></label>
-            <label><input type="radio" name="sound" value="silent"><span>Silent</span></label>
-          </fieldset>
-          <p class="stats"><span><b class="wpm">0</b> words per minute</span> <span><b class="acc">100%</b> accurate</span> <span><b class="secs">0s</b></span></p>
-        </div>
-        <div class="typing-main">
-          <p class="queue" aria-hidden="true"></p>
-          <input class="trap" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" tabindex="-1" aria-label="Type the words shown. Tab restarts, Escape leaves.">
-          <div class="keys" role="group" aria-label="On-screen keyboard"></div>
-          <p class="controls"><button class="cap start" type="button">Start typing</button> <span class="result" role="status"></span></p>
-        </div>
-      </div>
-    </section>
-
-    <section class="scene" id="contact" data-scene="contact">
-      <div class="window"></div>
-      <div class="plate contact-plate">
-        <h2>Contact</h2>
-        <a class="cap cta mail" href="mailto:gomez.johnandre023@gmail.com">
-          <span>Email me</span>
-          <small>gomez.johnandre023@gmail.com</small>
-        </a>
-      </div>
+    <section id="contact" class="contact">
+      <h2>Have a role or a project in mind?</h2>
+      <a class="pill big" href="mailto:gomez.johnandre023@gmail.com">gomez.johnandre023@gmail.com</a>
     </section>
   </main>
-
-  <button class="knob3d" type="button" aria-pressed="false" aria-label="See through" hidden>
-    <span class="mount" aria-hidden="true"></span>
-    <span class="cyl" aria-hidden="true"><span class="face"><span class="slot"></span></span></span>
-  </button>
 </body>
 </html>

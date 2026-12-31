@@ -49,9 +49,11 @@
       if (i >= 0) counts[i] += 1;
       return i >= 0;
     });
-    const per = Board.show('activity', { counts, total: recent.length >= 300 ? '300+' : recent.length });
+    const per = Board.show('activity', { counts });
     const active = counts.filter(Boolean).length;
-    legend.textContent = `${recent.length} public ${recent.length === 1 ? 'event' : 'events'} on ${active} ${active === 1 ? 'day' : 'days'}. Each block is ${per === 1 ? 'one event' : `up to ${per} events`}, and today is red.`;
+    const total = document.createElement('b');
+    total.textContent = `${recent.length >= 300 ? '300+' : recent.length} public ${recent.length === 1 ? 'event' : 'events'}`;
+    legend.replaceChildren(total, ` on ${active} ${active === 1 ? 'day' : 'days'}. Each block is ${per === 1 ? 'one event' : `up to ${per} events`}, and today is red.`);
 
     feed.replaceChildren(...recent.slice(0, 3).map((event) => {
       const row = document.createElement('li');

@@ -60,16 +60,18 @@
 
   // ---- The test ----
   const WORDS = ('time year people way day man thing woman life child world school state family student group country problem hand part place case week company system program question work government number night point home water room mother area money story fact month lot right study book eye job word business issue side kind head house service friend father power hour game line end member law car city name team minute idea body back parent face others level office door health art war history party result change morning reason research girl guy moment air teacher force education build page code design screen button learn share open make think look want give use find tell ask seem feel try leave call good new first last long great little own other old big high small large next early young important few public same able').split(' ');
-  const COUNT = 25;
+  const COUNT = 20;
+  const fine = window.matchMedia('(pointer: fine)').matches;
 
-  const dialog = document.querySelector('.typing');
-  const opener = document.querySelector('.typing-open');
-  const board = dialog.querySelector('.words');
-  const keys = dialog.querySelector('.keys');
-  const trap = dialog.querySelector('.trap');
-  const result = dialog.querySelector('.result');
-  const out = { wpm: dialog.querySelector('.wpm'), acc: dialog.querySelector('.acc'), secs: dialog.querySelector('.secs') };
-  let words; let at; let typed; let hits; let strokes; let began; let done; let timer; let audio; let master;
+  const section = document.querySelector('#typing');
+  const queue = section.querySelector('.queue');
+  const keys = section.querySelector('.keys');
+  const trap = section.querySelector('.trap');
+  const startButton = section.querySelector('.start');
+  const result = section.querySelector('.result');
+  const out = { wpm: section.querySelector('.wpm'), acc: section.querySelector('.acc'), secs: section.querySelector('.secs') };
+  let words; let typed; let entries; let hits; let strokes; let began; let ended; let timer; let audio; let master;
+  let ready = false;
   let sound = 'thocky';
   try { sound = localStorage.getItem('key-sound') || sound; } catch { /* storage blocked */ }
 
@@ -97,7 +99,7 @@
       button.textContent = key === ' ' ? 'space' : key === 'Backspace' ? 'del' : key;
       if (key === ' ') button.className = 'space';
       if (key === 'Backspace') { button.className = 'back'; button.setAttribute('aria-label', 'delete'); }
-      button.addEventListener('pointerdown', (e) => { e.preventDefault(); press(key); flash(key); });
+      button.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!ready || ended) reset(); press(key); flash(key); });
       caps[key] = button;
       row.append(button);
     });
@@ -111,103 +113,83 @@
     cap.timer = setTimeout(() => cap.classList.remove('down'), 110);
   }
 
-  const seconds = () => (began ? ((done || performance.now()) - began) / 1000 : 0);
-  // Speed counts the correct characters on screen, so deleting and retyping can't inflate it.
-  function correct() {
-    return words.reduce((sum, target, w) => {
-      if (w > at) return sum;
-      const value = w === at ? typed : board.children[w].dataset.typed;
-      const right = [...value].filter((letter, i) => letter === target[i]).length;
-      return sum + right + (w < at && value === target ? 1 : 0);
-    }, 0);
-  }
+  // Speed counts the correct characters that stand, so deleting and retyping can't inflate it.
+  const right = (value, target) => [...value].filter((letter, i) => letter === target[i]).length;
+  const correct = () => right(typed, words[entries.length] || '') + entries.reduce((sum, value, i) => sum + right(value, words[i]) + (value === words[i] ? 1 : 0), 0);
+  const speed = (time) => (time > 1 ? Math.round(correct() / 5 / (time / 60)) : 0);
   function stats() {
-    const time = seconds();
-    out.wpm.textContent = time > 1 ? Math.round(correct() / 5 / (time / 60)) : 0;
+    const time = began ? ((ended || performance.now()) - began) / 1000 : 0;
+    out.wpm.textContent = speed(time);
     out.acc.textContent = `${strokes ? Math.round((hits / strokes) * 100) : 100}%`;
     out.secs.textContent = `${Math.floor(time)}s`;
   }
 
   function paint() {
-    [...board.children].forEach((word, w) => {
-      if (w > at) return;
-      const target = words[w];
-      const value = w === at ? typed : word.dataset.typed;
-      word.replaceChildren(...[...target, ...value.slice(target.length)].map((letter, i) => {
-        const span = document.createElement('i');
-        span.textContent = letter;
-        if (i < value.length) span.className = value[i] === target[i] ? 'ok' : 'bad';
-        else if (w < at) span.className = 'bad';
-        if (w === at && !done && i === value.length) span.classList.add('caret');
-        return span;
-      }));
-      if (w === at && !done && value.length >= word.childElementCount) word.lastChild.classList.add('caret-after');
-    });
-    const current = board.children[at];
-    board.scrollTop = current.offsetTop - board.children[0].offsetTop - current.offsetHeight;
+    const at = entries.length;
     Object.values(caps).forEach((cap) => cap.classList.remove('next'));
-    if (!done) caps[typed.length >= words[at].length ? ' ' : words[at][typed.length]]?.classList.add('next');
+    if (ended) {
+      queue.textContent = fine ? 'Done. Press Tab to go again.' : 'Done. Tap a key to go again.';
+      Board.show('typing', { done: out.wpm.textContent });
+      return;
+    }
+    const now = document.createElement('b');
+    now.textContent = words[at];
+    queue.replaceChildren(now, ` ${words.slice(at + 1).join(' ')}`);
+    Board.show('typing', { word: words[at], typed });
+    caps[typed.length >= words[at].length ? ' ' : words[at][typed.length]].classList.add('next');
   }
 
   function reset() {
-    words = Array.from({ length: COUNT }, () => WORDS[Math.floor(Math.random() * WORDS.length)]);
-    at = 0; typed = ''; hits = 0; strokes = 0; began = 0; done = 0;
+    ready = true;
+    const pool = [...WORDS];
+    words = Array.from({ length: COUNT }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    entries = []; typed = ''; hits = 0; strokes = 0; began = 0; ended = 0;
     clearInterval(timer);
-    board.replaceChildren(...words.map((word) => {
-      const b = document.createElement('b');
-      b.dataset.typed = '';
-      b.textContent = word;
-      return b;
-    }));
     result.textContent = '';
-    trap.value = '';
-    paint();
+    trap.value = ' ';
+    startButton.textContent = 'Restart';
     stats();
+    paint();
   }
-
   function finish() {
-    done = performance.now();
+    entries.push(typed);
+    typed = '';
+    ended = performance.now();
     clearInterval(timer);
     stats();
-    result.textContent = `Done: ${out.wpm.textContent} words per minute at ${out.acc.textContent} accuracy.`;
+    result.textContent = `${out.wpm.textContent} words per minute, ${out.acc.textContent} accurate.`;
   }
 
   function press(key) {
     click(key === ' ' || key === 'Backspace');
-    if (done) return;
-    if (key === 'Backspace') {
-      typed = typed.slice(0, -1);
-    } else {
+    if (ended) return;
+    const target = words[entries.length];
+    if (key === 'Backspace') typed = typed.slice(0, -1);
+    else {
       if (key === ' ' && !typed) return;
       if (!began) { began = performance.now(); timer = setInterval(stats, 200); }
       strokes += 1;
       if (key === ' ') {
-        if (typed === words[at]) hits += 1;
-        board.children[at].dataset.typed = typed;
-        if (at === words.length - 1) { paint(); finish(); paint(); return; }
-        paint();
-        board.children[at].querySelectorAll('.caret, .caret-after').forEach((el) => el.classList.remove('caret', 'caret-after'));
-        at += 1;
-        typed = '';
-      } else if (typed.length < words[at].length + 8) {
-        if (words[at][typed.length] === key) hits += 1;
+        if (typed === target) hits += 1;
+        if (entries.length === words.length - 1) finish();
+        else { entries.push(typed); typed = ''; }
+      } else if (typed.length < target.length) {
+        if (target[typed.length] === key) hits += 1;
         typed += key;
-        if (at === words.length - 1 && typed === words[at]) { paint(); finish(); }
+        if (entries.length === words.length - 1 && typed === target) finish();
       }
     }
     paint();
     stats();
   }
 
-  dialog.addEventListener('keydown', (e) => {
+  trap.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape') { startButton.focus(); return; }
     if (e.key === 'Tab') {
-      // Tab restarts from the typing area only, so Shift+Tab still moves around.
-      if (e.target === trap && !e.shiftKey) { e.preventDefault(); reset(); }
+      if (!e.shiftKey) { e.preventDefault(); reset(); }
       return;
     }
-    const control = e.target.closest('button, input[type="radio"]');
-    if (control && (e.key === ' ' || e.key === 'Enter' || e.key.startsWith('Arrow'))) return;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (key === 'Backspace' || /^[a-z ]$/.test(key)) {
       e.preventDefault();
@@ -223,27 +205,17 @@
     trap.value = ' ';
   });
 
-  const focusTyping = () => trap.focus({ preventScroll: true });
-  board.addEventListener('click', focusTyping);
-  dialog.querySelectorAll('input[name="sound"]').forEach((radio) => {
+  // On touch screens the on-screen keys are enough, so the phone's own keyboard stays away.
+  const focusTyping = () => { if (fine) trap.focus({ preventScroll: true }); };
+  startButton.addEventListener('click', () => { reset(); focusTyping(); section.scrollIntoView(); });
+  keys.addEventListener('click', focusTyping);
+  section.querySelectorAll('input[name="sound"]').forEach((radio) => {
     radio.checked = radio.value === sound;
     radio.addEventListener('change', () => {
       sound = radio.value;
       try { localStorage.setItem('key-sound', sound); } catch { /* storage blocked */ }
       click(false);
     });
-    // After picking with a mouse or finger, go straight back to typing.
-    radio.addEventListener('click', (e) => { if (e.detail) focusTyping(); });
-  });
-  dialog.querySelector('.restart').addEventListener('click', () => { reset(); focusTyping(); });
-  dialog.querySelector('.typing-close').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => clearInterval(timer));
-
-  opener.hidden = false;
-  opener.addEventListener('click', () => {
-    dialog.showModal();
-    reset();
-    // Don't pop up a phone's keyboard: the on-screen keys work by touch.
-    if (window.matchMedia('(pointer: fine)').matches) focusTyping();
+    radio.addEventListener('click', (e) => { if (e.detail && ready) focusTyping(); });
   });
 })();

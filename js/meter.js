@@ -5,18 +5,10 @@
   const STORE = 'gh-activity-1';
   const FRESH = 10 * 60 * 1000; // GitHub allows 60 keyless requests an hour, so reuse answers
 
-  const meter = document.querySelector('.meter');
-  const source = meter.querySelector('.source');
-  const vu = meter.querySelector('.vu');
-  const days = meter.querySelector('.days');
-  const feed = meter.querySelector('.feed');
-
-  for (let i = 0; i < DAYS; i += 1) {
-    vu.append(document.createElement('i'));
-    const column = document.createElement('span');
-    for (let n = 0; n < 5; n += 1) column.append(document.createElement('i'));
-    days.append(column);
-  }
+  const section = document.querySelector('#activity');
+  const source = section.querySelector('.source');
+  const legend = section.querySelector('.legend');
+  const feed = section.querySelector('.feed');
 
   const say = (state, text) => {
     source.dataset.state = state;
@@ -57,17 +49,9 @@
       if (i >= 0) counts[i] += 1;
       return i >= 0;
     });
+    const per = Board.show('activity', { counts, total: recent.length >= 300 ? '300+' : recent.length });
     const active = counts.filter(Boolean).length;
-
-    meter.querySelector('.total').textContent = recent.length >= 300 ? '300+' : recent.length;
-    meter.querySelector('.active-days').textContent = active;
-    vu.setAttribute('aria-valuenow', active);
-    [...vu.children].forEach((cell, i) => cell.classList.toggle('on', i < active));
-    const most = Math.max(5, ...counts);
-    [...days.children].forEach((column, i) => {
-      const lit = Math.ceil((counts[i] / most) * 5);
-      [...column.children].forEach((dot, n) => dot.classList.toggle('on', n < lit));
-    });
+    legend.textContent = `${recent.length} public ${recent.length === 1 ? 'event' : 'events'} on ${active} ${active === 1 ? 'day' : 'days'}. Each block is ${per === 1 ? 'one event' : `up to ${per} events`}, and today is red.`;
 
     feed.replaceChildren(...recent.slice(0, 3).map((event) => {
       const row = document.createElement('li');
@@ -83,7 +67,6 @@
       row.textContent = 'No public activity in the last 30 days.';
       feed.append(row);
     }
-    document.dispatchEvent(new Event('layoutchange'));
   }
 
   const read = () => { try { return JSON.parse(localStorage.getItem(STORE)); } catch { return null; } };
@@ -118,7 +101,8 @@
         render(saved.events);
         say('stale', `GitHub didn’t answer. Showing figures from ${ago(saved.at)}.`);
       } else {
-        say('error', error.message === 'limit' ? 'GitHub’s hourly limit is used up. Try again later.' : 'GitHub didn’t answer. Open the profile instead.');
+        Board.show('activity', { failed: true });
+        say('error', error.message === 'limit' ? 'GitHub’s hourly limit is used up. Try again later.' : 'GitHub didn’t answer. My profile link still works.');
       }
     }
   }

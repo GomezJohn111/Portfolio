@@ -37,10 +37,10 @@ const blocks = [...document.querySelectorAll('[data-inspect]')];
 
 function describe(el) {
   const tag = el.tagName.toLowerCase();
-  const name = el.classList[0] ? '.' + el.classList[0] : '';
+  const own = el.classList[el.classList.length - 1];
+  const name = own ? '.' + own : '';
   const size = `${Math.round(el.offsetWidth)} × ${Math.round(el.offsetHeight)}`;
-  const type = /^(h1|p)$/.test(tag) ? `, ${Math.round(parseFloat(getComputedStyle(el).fontSize))}px type` : '';
-  return `<${tag}${name}> ${size}${type}`;
+  return `<${tag}${name}> ${size}`;
 }
 
 function label() {
@@ -65,6 +65,22 @@ toggle.addEventListener('click', () => {
   label();
 });
 window.addEventListener('resize', label);
+
+// Clock: the time in Cagayan de Oro, with a red dot stepping round the seconds.
+const time = document.querySelector('.time time');
+const second = document.querySelector('.second');
+const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const format = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+
+function tick() {
+  const now = new Date();
+  time.textContent = format.format(now);
+  time.dateTime = now.toISOString();
+  second.style.transform = `rotate(${now.getSeconds() * 6}deg)`;
+}
+if (!still) second.removeAttribute('hidden');
+tick();
+setInterval(tick, 1000);
 
 // Copy the email address.
 const copy = document.querySelector('.copy');

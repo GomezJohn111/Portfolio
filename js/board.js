@@ -1,11 +1,12 @@
-// Drawings and lettering made of flip-dots. Every disc has a colour on show and a colour it is flipping to.
+// One flip-dot display. Every disc knows what it shows and what it is turning to.
 window.Board = (() => {
-  const OFF = 0; const GREY = 1; const INK = 2; const ORANGE = 3;
-  const COLOURS = ['#e3e5e5', '#a4a8a8', '#0c0c0c', '#f0512a'];
-  // The name sits straight on the page, so its unused discs are clear.
-  const CLEAR = ['transparent', '#a4a8a8', '#0c0c0c', '#f0512a'];
-  const FLIP = 260; // ms for one disc to turn over
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 0 is a disc turned away. 1 to 4 get bigger and brighter. 5 is orange.
+  const COLOURS = ['#262626', '#5e6162', '#8f9393', '#c8cbcb', '#ffffff', '#f0512a'];
+  const SIZES = [0.3, 0.3, 0.36, 0.41, 0.45, 0.45];
+  const ON = 4; const ORANGE = 5;
+  const SWEEP = 750; // ms for the change to cross the display
+  const FLIP = 240; // ms for one disc to turn over
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
 
   // 5 x 7 letters. Each character is one row of five discs, written in base 32.
   const FONT = {
@@ -16,160 +17,110 @@ window.Board = (() => {
     '?': 'eh16404', '+': '044v440', ' ': '0000000',
   };
 
-  let xray = false;
+  const screen = document.querySelector('.screen');
+  const canvas = screen.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  let cols; let rows; let cell; let wide; let xray = false; let running = false;
+  let shown; let goal; let start; // one entry per disc
+  let showing = 'blank';
+  let days = [];
 
-  class Panel {
-    constructor(el) {
-      this.el = el;
-      this.kind = el.dataset.panel;
-      this.colours = this.kind === 'name' ? CLEAR : COLOURS;
-      this.canvas = document.createElement('canvas');
-      this.canvas.setAttribute('aria-hidden', 'true');
-      el.append(this.canvas);
-      this.ctx = this.canvas.getContext('2d');
-      this.seen = false;
-      new ResizeObserver(() => { if (this.el.clientWidth !== this.width || this.tall !== innerHeight) this.layout(); }).observe(el);
-      // Each display turns its discs once, when it first comes into view.
-      new IntersectionObserver(([entry], watcher) => {
-        if (!entry.isIntersecting) return;
-        watcher.disconnect();
-        this.seen = true;
-        this.refresh(true);
-      }, { threshold: 0.35 }).observe(el);
-    }
-
-    layout() {
-      const style = getComputedStyle(this.el);
-      this.width = this.el.clientWidth;
-      this.tall = innerHeight;
-      const room = this.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      this.dpr = Math.min(devicePixelRatio || 1, 2);
-      this.wide = room > 560;
-      const [needed, rows] = SIZES[this.kind](this, room);
-      this.cell = Math.max(2, Math.floor((room / needed) * this.dpr)) / this.dpr;
-      // Spare width gets spare discs, with the drawing kept in the middle.
-      const cols = Math.floor(room / this.cell);
-      this.cols = cols; this.rows = rows; this.inset = (cols - needed) >> 1;
-      this.canvas.width = Math.round(cols * this.cell * this.dpr); this.canvas.height = Math.round(rows * this.cell * this.dpr);
-      this.canvas.style.width = `${cols * this.cell}px`; this.canvas.style.height = `${rows * this.cell}px`;
-      const n = cols * rows;
-      this.shown = new Uint8Array(n); this.goal = new Uint8Array(n); this.start = new Float64Array(n);
-      this.atlas = this.sprites();
-      this.refresh(false);
-    }
-
-    // Work out what every disc should show, then turn the ones that differ.
-    refresh(animate) {
-      if (!this.goal) return;
-      this.goal.fill(OFF);
-      if (this.seen || still) DRAW[this.kind](this);
-      const now = performance.now();
-      for (let i = 0; i < this.goal.length; i += 1) {
-        if (!animate || still) { this.shown[i] = this.goal[i]; this.start[i] = 0; this.paint(i, this.shown[i], 1); } else if (this.goal[i] !== this.shown[i]) this.start[i] = now + (i % this.cols) * (700 / this.cols) + Math.random() * 60;
-      }
-      if (animate && !still) this.run();
-    }
-
-    run() {
-      if (this.running) return;
-      this.running = true;
-      const frame = (now) => {
-        let moving = false;
-        for (let i = 0; i < this.start.length; i += 1) {
-          if (!this.start[i]) continue;
-          const p = (now - this.start[i]) / FLIP;
-          if (p >= 1) { this.shown[i] = this.goal[i]; this.start[i] = 0; this.paint(i, this.shown[i], 1); continue; }
-          moving = true;
-          if (p > 0) this.paint(i, p < 0.5 ? this.shown[i] : this.goal[i], Math.abs(Math.cos(Math.PI * p)));
-        }
-        if (moving) requestAnimationFrame(frame); else this.running = false;
-      };
-      requestAnimationFrame(frame);
-    }
-
-    sprites() {
-      // One row per colour, one column per stage of the turn.
-      const size = Math.round(this.cell * this.dpr);
-      const atlas = document.createElement('canvas');
-      atlas.width = size * 6; atlas.height = size * this.colours.length;
-      const a = atlas.getContext('2d');
-      this.colours.forEach((colour, c) => {
-        for (let f = 0; f < 6; f += 1) {
-          a.save();
-          a.translate((f + 0.5) * size, (c + 0.5) * size);
-          a.rotate(-Math.PI / 4);
-          a.scale(Math.max(0.12, f / 5), 1);
-          a.beginPath(); a.arc(0, 0, size * (xray ? 0.34 : c ? 0.44 : 0.3), 0, 7);
-          if (xray) { a.strokeStyle = c ? colour : this.colours[1]; a.lineWidth = Math.max(1, size * (c ? 0.18 : 0.06)); a.stroke(); } else { a.fillStyle = colour; a.fill(); }
-          a.restore();
-        }
-      });
-      return atlas;
-    }
-
-    paint(i, colour, openness) {
-      const size = this.atlas.width / 6;
-      const x = (i % this.cols) * size; const y = Math.floor(i / this.cols) * size;
-      this.ctx.clearRect(x, y, size, size);
-      this.ctx.drawImage(this.atlas, Math.round(openness * 5) * size, colour * size, size, size, x, y, size, size);
-    }
-
-    put(across, y, colour) { const x = across + this.inset; if (x >= 0 && x < this.cols && y >= 0 && y < this.rows) this.goal[y * this.cols + x] = colour; }
-    box(x, y, w, h, colour) { for (let j = 0; j < h; j += 1) for (let i = 0; i < w; i += 1) this.put(x + i, y + j, colour); }
-    write(text, x, y, sx, sy, colour = INK) {
-      [...text].forEach((letter, n) => {
-        const glyph = [...(FONT[letter] || FONT[' '])].map((c) => parseInt(c, 32));
-        const on = (i, j) => i >= 0 && i < 5 && j >= 0 && j < 7 && (glyph[j] >> (4 - i)) & 1;
-        for (let j = 0; j < 7; j += 1) for (let i = 0; i < 5; i += 1) {
-          if (!on(i, j)) continue;
-          for (let b = 0; b < sy; b += 1) for (let a = 0; a < sx; a += 1) {
-            // Big letters lose the disc on each outer corner, so they read as rounded.
-            if (sx > 2) {
-              const h = a === 0 ? -1 : a === sx - 1 ? 1 : 0;
-              const v = b === 0 ? -1 : b === sy - 1 ? 1 : 0;
-              if (h && v && !on(i + h, j) && !on(i, j + v) && !on(i + h, j + v)) continue;
-            }
-            this.put(x + (n * 6 + i) * sx + a, y + j * sy + b, colour);
-          }
-        }
-      });
-    }
+  const put = (x, y, v) => { if (x >= 0 && y >= 0 && x < cols && y < rows) goal[y * cols + x] = v; };
+  const box = (x, y, w, h, v = ON) => { for (let j = 0; j < h; j += 1) for (let i = 0; i < w; i += 1) put(x + i, y + j, v); };
+  function write(lines, size, gap = size * 2) {
+    const edge = wide ? 5 : Math.floor((cols - (Math.max(...lines.map((l) => l.length)) * 6 - 1) * size) / 2);
+    const top = Math.floor((rows - lines.length * 7 * size - (lines.length - 1) * gap) / 2);
+    lines.forEach((line, n) => [...line].forEach((letter, k) => {
+      const glyph = [...(FONT[letter] || FONT[' '])].map((c) => parseInt(c, 32));
+      glyph.forEach((bits, j) => { for (let i = 0; i < 5; i += 1) if ((bits >> (4 - i)) & 1) box(edge + (k * 6 + i) * size, top + n * (7 * size + gap) + j * size, size, size); });
+    }));
   }
 
-  // How many discs each kind of display has: [across, down]
-  const SIZES = {
-    name(p) {
-      // "JOHN ANDRE" at double size is exactly as wide as "GOMEZ" at quadruple size.
-      p.stretch = innerHeight < 760 ? [2, 3] : [2, 4];
-      return p.wide ? [118, 7 * (p.stretch[0] + p.stretch[1]) + 4] : [58, 48];
-    },
-    icon: () => [46, 28],
-  };
-
   const DRAW = {
-    name(p) {
-      if (p.wide) {
-        const [a, b] = p.stretch;
-        p.write('JOHN ANDRE', 0, 0, 2, a); p.write('GOMEZ', 0, 4 + 7 * a, 4, b);
-      } else ['JOHN', 'ANDRE', 'GOMEZ'].forEach((line, i) => p.write(line, 0, i * 17, 2, 2));
+    blank() {},
+    name() { write(wide ? ['JOHN ANDRE', 'GOMEZ'] : ['JOHN', 'ANDRE', 'GOMEZ'], 2); },
+    open() { write(wide ? ['OPEN TO', 'WORK'] : ['OPEN', 'TO', 'WORK'], 2); },
+    hi() { write(wide ? ['SAY HI'] : ['SAY', 'HI'], 3); },
+    site() {
+      const x = wide ? 5 : Math.floor((cols - 50) / 2); const y = Math.floor((rows - 32) / 2);
+      box(x + 1, y, 48, 1); box(x + 1, y + 31, 48, 1); box(x, y + 1, 1, 30); box(x + 49, y + 1, 1, 30); box(x + 1, y + 6, 48, 1);
+      [ORANGE, 2, 2].forEach((v, k) => box(x + 3 + k * 3, y + 3, 1, 1, v));
+      box(x + 5, y + 11, 20, 2); box(x + 5, y + 16, 14, 1, 2); box(x + 5, y + 18, 17, 1, 2); box(x + 5, y + 20, 12, 1, 2);
+      box(x + 5, y + 24, 8, 2, ORANGE); box(x + 31, y + 11, 13, 15, 1);
     },
-    icon(p) {
-      const { icon } = p.el.dataset;
-      if (icon !== 'browser') return p.write(icon, Math.round((46 - (icon.length * 6 - 1) * 2) / 2), 7, 2, 2);
-      p.box(8, 4, 30, 1, INK); p.box(8, 21, 30, 1, INK); p.box(7, 5, 1, 16, INK); p.box(38, 5, 1, 16, INK); p.box(8, 8, 30, 1, INK);
-      [ORANGE, GREY, GREY].forEach((c, k) => p.box(9 + k * 2, 6, 1, 1, c));
-      p.box(11, 11, 12, 1, INK); p.box(11, 13, 9, 1, GREY); p.box(11, 15, 10, 1, GREY); p.box(11, 18, 5, 1, ORANGE);
-      p.box(27, 11, 8, 8, GREY);
+    year() {
+      // Columns are weeks, rows are Sunday to Saturday, as on GitHub.
+      if (!days.length) return;
+      const step = wide ? 2 : 1; const tall = wide ? 4 : 3;
+      const lead = new Date(days[0].date).getUTCDay();
+      const weeks = Math.ceil((days.length + lead) / 7);
+      const left = Math.floor((cols - (weeks - 1) * step - 1) / 2); const top = Math.floor((rows - 6 * tall - 1) / 2);
+      days.forEach(({ level }, i) => {
+        const x = left + Math.floor((i + lead) / 7) * step; const y = top + ((i + lead) % 7) * tall;
+        const today = i === days.length - 1;
+        const v = today ? ORANGE : Math.min(level + 1, ON);
+        // The busiest days, and today, are a cross of five discs where there is room.
+        if (wide && (level === 4 || today)) { box(x - 1, y, 3, 1, v); box(x, y - 1, 1, 3, v); } else put(x, y, v);
+      });
     },
   };
 
-  const panels = [...document.querySelectorAll('.panel')].map((el) => new Panel(el));
-  panels.forEach((p) => p.layout());
+  function paint(i, v, turn) {
+    const x = (i % cols) * cell; const y = Math.floor(i / cols) * cell;
+    ctx.clearRect(x, y, cell, cell);
+    const r = (xray ? 0.32 : SIZES[v]) * cell;
+    ctx.beginPath();
+    ctx.ellipse(x + cell / 2, y + cell / 2, Math.max(0.3, r * turn), r, 0, 0, Math.PI * 2);
+    if (xray) { ctx.strokeStyle = ['#c3c6c6', '#8f9393', '#5e6162', '#2c2e2e', '#000000', '#f0512a'][v]; ctx.lineWidth = cell * (v ? 0.18 : 0.08); ctx.stroke(); } else { ctx.fillStyle = COLOURS[v]; ctx.fill(); }
+  }
+  const all = () => { for (let i = 0; i < goal.length; i += 1) { shown[i] = goal[i]; start[i] = 0; paint(i, shown[i], 1); } };
+
+  function run() {
+    const now = performance.now();
+    running = false;
+    for (let i = 0; i < goal.length; i += 1) {
+      if (!start[i]) continue;
+      running = true;
+      const t = (now - start[i]) / FLIP;
+      if (t <= 0) continue;
+      if (t >= 1) { shown[i] = goal[i]; start[i] = 0; paint(i, goal[i], 1); } else paint(i, t < 0.5 ? shown[i] : goal[i], Math.abs(1 - 2 * t));
+    }
+    if (running) requestAnimationFrame(run);
+  }
+
+  function show(what) {
+    if (what) showing = what;
+    if (!goal) return;
+    // A disc still turning settles on where it was going before it turns again.
+    for (let i = 0; i < goal.length; i += 1) if (start[i]) { if (performance.now() > start[i]) shown[i] = goal[i]; start[i] = 0; }
+    goal.fill(0);
+    DRAW[showing]();
+    if (still.matches) return all();
+    const now = performance.now();
+    for (let i = 0; i < goal.length; i += 1) if (goal[i] !== shown[i]) start[i] = now + (i % cols) * (SWEEP / cols) + Math.random() * 70; else paint(i, shown[i], 1);
+    if (!running) { running = true; requestAnimationFrame(run); }
+  }
+
+  function layout() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = screen.clientWidth; const h = screen.clientHeight;
+    wide = w > 620;
+    const need = wide ? 128 : 61; const deep = wide ? 38 : 50;
+    cell = Math.max(2, Math.floor(Math.min(w / need, h / deep) * dpr));
+    cols = Math.floor((w * dpr) / cell); rows = Math.floor((h * dpr) / cell);
+    canvas.width = cols * cell; canvas.height = rows * cell;
+    canvas.style.width = `${canvas.width / dpr}px`; canvas.style.height = `${canvas.height / dpr}px`;
+    shown = new Uint8Array(cols * rows); goal = new Uint8Array(cols * rows); start = new Float64Array(cols * rows);
+    DRAW[showing]();
+    all();
+  }
+  layout();
+  let size = '';
+  new ResizeObserver(() => { const s = `${screen.clientWidth} ${screen.clientHeight}`; if (size && s !== size) layout(); size = s; }).observe(screen);
 
   return {
-    seeThrough(on) {
-      xray = on;
-      panels.forEach((p) => { p.atlas = p.sprites(); for (let i = 0; i < p.shown.length; i += 1) p.paint(i, p.shown[i], 1); });
-    },
+    show,
+    year(list) { days = list; if (showing === 'year') show(); },
+    seeThrough(on) { xray = on; all(); },
   };
 })();

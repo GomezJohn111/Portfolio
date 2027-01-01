@@ -27,65 +27,52 @@
     </nav>
   </header>
 
+  <!-- One flip-dot display. It shows the data-show of whichever section is on screen. -->
+  <div class="stage" aria-hidden="true"><div class="screen"><canvas></canvas></div></div>
+
   <main id="main">
-    <section class="hero" id="top">
-      <h1 class="panel" data-panel="name"><span class="sr">John Andre Gomez</span></h1>
-      <p class="lead">Front-end developer in Cagayan de Oro. I&nbsp;design and build websites.</p>
+    <section id="top" data-show="name">
+      <h1>John Andre Gomez</h1>
+      <p class="say">Front-end developer in Cagayan de Oro. I&nbsp;design and build websites.</p>
+      <button class="knob" type="button" aria-pressed="false" hidden><span class="dial" aria-hidden="true"></span>See through</button>
     </section>
 
-    <!-- One line runs from the knob to the email button. Everything between hangs off it. -->
-    <div class="line">
-      <span class="track" aria-hidden="true"><span class="runner"></span></span>
+    <!-- To add a project, copy this section, give it data-show="site" for the browser drawing,
+         and write its name in the h2, one line about it in p.say and its link in div.aside.
+         Keep id="work" on the first one only. -->
+    <section id="work" data-show="site">
+      <h2>Work</h2>
+      <p class="say">Projects are on the way. <span>Client work and side projects will be listed here as they're finished.</span></p>
+    </section>
 
-      <button class="knob" type="button" aria-pressed="false" aria-label="See through" hidden>
-        <span class="dial" aria-hidden="true"><span class="cap"></span></span>
-        <span class="knob-label" aria-hidden="true">See through</span>
-      </button>
+    <section id="experience" data-show="open">
+      <h2>Experience</h2>
+      <p class="say">Open to job opportunities. <span>Looking for a role where I can contribute, learn and grow.</span></p>
+      <p class="aside">Now</p>
+    </section>
 
-      <section id="work">
-        <h2>Work</h2>
-        <!-- To add a project, copy one article. Sides alternate by themselves.
-             data-icon is the drawing in the frame: "browser", or one or two characters. -->
-        <article class="stop">
-          <div class="frame panel" data-panel="icon" data-icon="browser"></div>
-          <div class="text">
-            <h3>This website</h3>
-            <p>My own portfolio, designed and built with AI help.</p>
-            <p class="note">HTML, CSS, JavaScript</p>
-          </div>
-        </article>
-      </section>
+    <section id="github" data-show="year">
+      <h2>GitHub</h2>
+      <p class="say"><b class="total" role="status">Reading GitHub…</b> <span>Each dot is a day. Busier days are bigger and brighter, and today is orange.</span></p>
+      <p class="aside"><a href="https://github.com/GomezJohn111">@GomezJohn111</a></p>
+    </section>
 
-      <section id="experience">
-        <h2>Experience</h2>
-        <!-- Newest first. To add an entry, copy one li and remove the "now" class. -->
-        <ol>
-          <li class="year now">
-            <p class="when">Now</p>
-            <div class="text"><h3>Open to job opportunities</h3><p>Looking for a role where I can contribute, learn and grow.</p></div>
-          </li>
-        </ol>
-      </section>
-
-      <section id="github">
-        <h2>GitHub</h2>
-        <div class="calendar">
-          <div class="calendar-foot">
-            <p class="total" role="status">Reading GitHub…</p>
-            <a href="https://github.com/GomezJohn111">@GomezJohn111</a>
-          </div>
-          <div class="year-box">
-            <svg class="year-dots" role="img" aria-label="Contribution calendar"></svg>
-          </div>
+    <section id="contact" data-show="hi">
+      <h2>Contact</h2>
+      <div>
+        <p class="say">Have a role or a project in mind?</p>
+        <div class="actions">
+          <a class="pill" href="mailto:gomez.johnandre023@gmail.com">Send an Email</a>
+          <button class="copy" type="button" data-copy="gomez.johnandre023@gmail.com" hidden>Copy address</button>
         </div>
-      </section>
-
-      <section id="contact">
-        <h2>Contact</h2>
-        <p class="ask">Have a role or a project in mind?</p>
-        <a class="pill big" href="mailto:gomez.johnandre023@gmail.com">Send an Email</a>
-      </section>
-    </div>
+      </div>
+      <dl class="details">
+        <div><dt>Email</dt><dd>gomez.johnandre023<wbr>@gmail.com</dd></div>
+        <div><dt>Open to</dt><dd>Jobs and client projects</dd></div>
+        <div><dt>Helpful to include</dt><dd>What you need, and when</dd></div>
+        <div><dt>My time now</dt><dd><time class="clock">UTC+8</time> (UTC+8)</dd></div>
+      </dl>
+    </section>
   </main>
 </body>
 </html>

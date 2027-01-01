@@ -32,7 +32,7 @@ Object.keys(picked).forEach((name) => {
     Object.keys(picked).forEach((other) => { if (other !== name && other !== 'projects' && name !== 'projects') picked[other] = -1; });
     picked[name] = i;
     fill(entries[i]);
-    draw(true);
+    draw();
   };
   // A button that stands for one entry: a line in the list, or the face of a card.
   const button = (entry, i, className, ...first) => {
@@ -41,7 +41,9 @@ Object.keys(picked).forEach((name) => {
       make('span', { className: 'line', textContent: entry.line }));
     el.dataset.key = `${name}-${i}`;
     el.setAttribute('aria-pressed', String(picked[name] === i));
-    ['pointerenter', 'focus', 'click'].forEach((type) => el.addEventListener(type, () => choose(i)));
+    ['focus', 'click'].forEach((type) => el.addEventListener(type, () => choose(i)));
+    // Only a mouse that really moves picks an entry. Rows sliding under a resting one while scrolling don't.
+    el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') choose(i); });
     return el;
   };
   list.append(...entries.map((entry, i) => make('li', {}, button(entry, i, 'row'))));
@@ -86,17 +88,15 @@ CONTENT.taglines.forEach((text, i) => {
 });
 turnTo(0);
 
-// ---- Stops: scrolling turns the display from one section's picture to the next ----
+// ---- Stops: the page scrolls normally, and the display follows the section being read ----
 const bar = document.querySelector('.bar');
 const led = document.querySelector('.led');
 const links = [...document.querySelectorAll('.links a')];
 const sections = [...document.querySelectorAll('main > section')];
 const screen = document.querySelector('.screen');
-const inners = sections.map((s) => s.querySelector('.inner'));
 document.documentElement.classList.add('js');
 let current = -1;
 let expression = 0;
-let at = 0; // position between stops: 1.5 is halfway from the second to the third
 
 // What the display shows at each stop.
 const entry = (name, fallback) => CONTENT[name][picked[name]]?.screen || fallback;
@@ -108,41 +108,25 @@ const SCENES = {
   github: () => ({ year: true }),
   contact: () => CONTENT.expressions[expression],
 };
-const scene = (i) => SCENES[sections[i].id]();
-
-function draw(sweep = false) {
-  const i = Math.min(sections.length - 1, Math.floor(at));
-  Board.set(scene(i), scene(Math.min(sections.length - 1, i + 1)), at - i, sweep);
-}
-
-// The display changes while the next section rises towards the top of the window.
-const position = () => {
-  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) return sections.length - 1;
-  return sections.slice(1).reduce((sum, s) => sum + Math.min(1, Math.max(0, (scrollY - (s.offsetTop - innerHeight * 0.85)) / (innerHeight * 0.7))), 0);
+const draw = () => {
+  const picture = SCENES[sections[current].id]();
+  Board.set(picture, picture, 0, true);
 };
-const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
 
-// The page scrolls freely. Only the display settles on the nearer picture once it rests.
-function update(settle = false) {
+// A section takes over once its top is halfway up the space under the display.
+const reading = () => {
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) return sections.length - 1;
+  const top = sections[0].offsetTop;
+  const line = top + (innerHeight - top) / 2;
+  return Math.max(0, sections.filter((s) => s.offsetTop - scrollY <= line).length - 1);
+};
+
+function update() {
   bar.classList.toggle('is-capsule', scrollY > 16);
-  const exact = position();
-  at = settle ? Math.round(exact) : exact;
-  sections.forEach((s, i) => {
-    const shown = i === Math.round(exact);
-    // A section taller than the window moves up as you read down it.
-    const extra = Math.max(0, inners[i].offsetHeight - innerHeight);
-    const past = scrollY - s.offsetTop;
-    // The words always move a little with the scroll, so the page never feels stuck.
-    const rise = -0.2 * (past < 0 ? past : Math.max(0, past - extra));
-    inners[i].style.setProperty('--seen', shown ? 1 : 0);
-    inners[i].style.setProperty('--rise', `${clamp(rise, -innerHeight, innerHeight).toFixed(1)}px`);
-    inners[i].style.setProperty('--over', `${-clamp(past, 0, extra)}px`);
-    s.classList.toggle('away', !shown);
-  });
-  draw();
-  const now = Math.round(at);
-  if (now === current) return framing.move();
+  const now = reading();
+  if (now === current) return;
   current = now;
+  draw();
   const name = sections[current].id;
   const id = { background: 'experience' }[name] || name;
   led.style.opacity = 0;
@@ -152,10 +136,9 @@ function update(settle = false) {
     led.style.opacity = 1;
     led.style.transform = `translateX(${link.parentElement.offsetLeft + link.offsetWidth / 2}px)`;
   });
-  framing.arrive();
 }
 
-// ---- See-through frames: drawn around each block of the section on show ----
+// ---- See-through frames: drawn around each block of the page ----
 const FRAMED = 'h1, h2, h3, .slides, .steps, .knob, .lead, .rows > li, .panel, .card, .views button, section:not(#top) .say, p.aside, .actions > *, .socials a, .details > div, .time';
 const layer = document.createElement('div');
 layer.className = 'xlayer';
@@ -163,62 +146,35 @@ layer.setAttribute('aria-hidden', 'true');
 document.body.append(layer);
 const framing = {
   on: false,
-  boxes: [],
-  // One frame per block, drawn in turn from the top.
+  // One frame per block. Those on screen are drawn in turn; the rest appear with no delay.
   draw(animate) {
-    this.boxes = [...sections[current].querySelectorAll(FRAMED)].filter((el) => el.getClientRects().length).map((el, i) => {
+    let turn = 0;
+    layer.replaceChildren(...[...document.querySelectorAll(FRAMED)].filter((el) => el.getClientRects().length).map((el) => {
+      const r = el.getBoundingClientRect();
       const box = make('div', { className: animate ? 'xbox' : 'xbox on' });
-      box.style.setProperty('--d', `${animate ? i * 70 : 0}ms`);
-      return [box, el];
-    });
-    layer.replaceChildren(...this.boxes.map(([box]) => box));
-    this.move();
+      const seen = r.bottom > 0 && r.top < innerHeight;
+      box.style.cssText = `left:${r.left}px;top:${r.top + scrollY}px;width:${r.width}px;height:${r.height}px;--d:${animate && seen ? turn++ * 70 : 0}ms`;
+      return box;
+    }));
     if (!animate) return;
     layer.getBoundingClientRect(); // let the start state take hold
-    this.boxes.forEach(([box]) => box.classList.add('on'));
+    [...layer.children].forEach((box) => box.classList.add('on'));
   },
-  place() {
-    this.boxes.forEach(([box, el]) => {
-      const r = el.getBoundingClientRect();
-      Object.assign(box.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
-    });
-  },
-  // Follow the words, and once more when they have finished moving.
-  move() {
-    if (!this.on) return;
-    this.place();
-    clearTimeout(this.later);
-    this.later = setTimeout(() => this.place(), 380);
-  },
-  arrive() { if (this.on) { this.draw(true); this.move(); } },
+  redraw() { if (this.on) this.draw(false); },
 };
+new ResizeObserver(() => framing.redraw()).observe(document.querySelector('main'));
 
-// Each section is as tall as its words, and at least as tall as the window.
-const measure = () => sections.forEach((s, i) => s.style.setProperty('--h', `${inners[i].offsetHeight}px`));
-const sizes = new ResizeObserver(() => { measure(); update(); framing.move(); });
-inners.forEach((inner) => sizes.observe(inner));
-
-let rest;
-addEventListener('scroll', () => { update(); clearTimeout(rest); rest = setTimeout(() => update(true), 220); }, { passive: true });
+addEventListener('scroll', update, { passive: true });
 addEventListener('resize', () => { current = -1; update(); });
 document.fonts?.ready.then(() => { current = -1; update(); });
-measure();
 update();
-// Tabbing into a section brings it on screen.
-sections.forEach((s, i) => s.addEventListener('focusin', (e) => {
-  if (i !== current) return s.scrollIntoView();
-  const { top, bottom } = e.target.getBoundingClientRect();
-  const floor = screen.getBoundingClientRect().bottom + 16;
-  if (bottom > innerHeight) scrollBy(0, bottom - innerHeight + 24);
-  else if (top < floor) scrollBy(0, top - floor);
-}));
 
 views.addEventListener('click', (e) => {
   const view = e.target.closest('button')?.dataset.view;
   if (!view || view === work.dataset.view) return;
   showAs(view);
   try { localStorage.setItem('work-view', view); } catch { /* private mode */ }
-  framing.arrive();
+  framing.redraw();
 });
 
 // Things that take turns. Both wait while someone is reading, touching or not looking.
@@ -234,7 +190,7 @@ setInterval(() => {
 setInterval(() => {
   if (sections[current].id !== 'contact' || busy(screen)) return;
   expression = (expression + 1) % CONTENT.expressions.length;
-  draw(true);
+  draw();
 }, 3600);
 
 // ---- Dark mode ----
@@ -287,8 +243,8 @@ knob.addEventListener('click', () => {
   knob.setAttribute('aria-pressed', String(on));
   framing.on = on;
   if (on) return framing.draw(true);
-  framing.boxes.forEach(([box]) => box.classList.remove('on'));
-  clearing = setTimeout(() => { framing.boxes = []; layer.replaceChildren(); }, 1400);
+  [...layer.children].forEach((box) => box.classList.remove('on'));
+  clearing = setTimeout(() => layer.replaceChildren(), 1400);
 });
 
 // ---- Contact: copy the address, and show my local time ----

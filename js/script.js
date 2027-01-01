@@ -269,3 +269,25 @@ const format = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', hour:
 const tick = () => { if (clock) clock.textContent = format.format(new Date()); };
 tick();
 setInterval(tick, 5000);
+
+// ---- Moving between the home page and the projects page ----
+// The words fade out, the next page fades its own in, and its display grows or shrinks from the size left behind.
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('a');
+  if (!link || still.matches || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const url = new URL(link.href);
+  if (url.origin !== location.origin || url.pathname === location.pathname || !/(index|projects)\.html$/.test(url.pathname)) return;
+  e.preventDefault();
+  try { sessionStorage.setItem('from', JSON.stringify({ height: screen.offsetHeight, at: Date.now() })); } catch { /* private mode */ }
+  root.classList.add('leaving');
+  setTimeout(() => location.assign(url), 220);
+});
+let from;
+try { from = JSON.parse(sessionStorage.getItem('from')); sessionStorage.removeItem('from'); } catch { /* private mode */ }
+if (from && Date.now() - from.at < 5000 && !still.matches && from.height !== screen.offsetHeight) {
+  screen.animate([{ height: `${from.height}px` }, { height: `${screen.offsetHeight}px` }], { duration: 550, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+}
+// Coming back with the browser's Back button restores the page as it was left, faded.
+addEventListener('pageshow', (e) => { if (e.persisted) root.classList.remove('leaving', 'arriving'); });
+// Glide only once the page has loaded, so a link to a section opens right on it.
+addEventListener('load', () => root.classList.add('ready'));

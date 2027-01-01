@@ -10,11 +10,13 @@
     // Set the theme before anything is drawn, so the page never flashes the wrong one.
     (() => { let saved; try { saved = localStorage.getItem('theme'); } catch { /* private mode */ }
       document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })();
+    // Coming from the other page: fade this one in.
+    try { if (sessionStorage.getItem('from')) document.documentElement.classList.add('arriving'); } catch { /* private mode */ }
   </script>
   <link rel="stylesheet" href="css/style.css">
-  <script defer src="js/board.js"></script>
-  <script defer src="js/content.js"></script>
-  <script defer src="js/script.js"></script>
+  <script defer blocking="render" src="js/board.js"></script>
+  <script defer blocking="render" src="js/content.js"></script>
+  <script defer blocking="render" src="js/script.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>

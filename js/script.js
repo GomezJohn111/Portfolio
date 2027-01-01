@@ -115,26 +115,29 @@ function draw(sweep = false) {
   Board.set(scene(i), scene(Math.min(sections.length - 1, i + 1)), at - i, sweep);
 }
 
-// Each change happens while the next section rises from three quarters down the window.
+// The display changes while the next section rises towards the top of the window.
 const position = () => {
   if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) return sections.length - 1;
-  return sections.slice(1).reduce((sum, s) => sum + Math.min(1, Math.max(0, (scrollY - (s.offsetTop - innerHeight * 0.75)) / (innerHeight * 0.6))), 0);
+  return sections.slice(1).reduce((sum, s) => sum + Math.min(1, Math.max(0, (scrollY - (s.offsetTop - innerHeight * 0.85)) / (innerHeight * 0.7))), 0);
 };
-
 const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
 
+// The page scrolls freely. Only the display settles on the nearer picture once it rests.
 function update(settle = false) {
   bar.classList.toggle('is-capsule', scrollY > 16);
-  // Once the page rests, the display settles on the nearer picture.
-  at = settle ? Math.round(position()) : position();
+  const exact = position();
+  at = settle ? Math.round(exact) : exact;
   sections.forEach((s, i) => {
-    const seen = clamp((0.5 - Math.abs(at - i)) * 3, 0, 1);
+    const shown = i === Math.round(exact);
     // A section taller than the window moves up as you read down it.
-    const over = clamp(scrollY - s.offsetTop, 0, Math.max(0, inners[i].offsetHeight - innerHeight));
-    inners[i].style.setProperty('--seen', seen.toFixed(3));
-    inners[i].style.setProperty('--rise', `${(clamp(i - at, -1, 1) * 40).toFixed(1)}px`);
-    inners[i].style.setProperty('--over', `${-over}px`);
-    s.classList.toggle('away', seen < 0.2);
+    const extra = Math.max(0, inners[i].offsetHeight - innerHeight);
+    const past = scrollY - s.offsetTop;
+    // The words always move a little with the scroll, so the page never feels stuck.
+    const rise = -0.2 * (past < 0 ? past : Math.max(0, past - extra));
+    inners[i].style.setProperty('--seen', shown ? 1 : 0);
+    inners[i].style.setProperty('--rise', `${clamp(rise, -innerHeight, innerHeight).toFixed(1)}px`);
+    inners[i].style.setProperty('--over', `${-clamp(past, 0, extra)}px`);
+    s.classList.toggle('away', !shown);
   });
   draw();
   const now = Math.round(at);
@@ -153,7 +156,7 @@ function update(settle = false) {
 }
 
 // ---- See-through frames: drawn around each block of the section on show ----
-const FRAMED = 'h1, h2, h3, .slides, .steps, .knob, .lead, .rows > li, .panel, .card, .views button, section:not(#top) .say, p.aside, .actions > *, .socials a, .details > div';
+const FRAMED = 'h1, h2, h3, .slides, .steps, .knob, .lead, .rows > li, .panel, .card, .views button, section:not(#top) .say, p.aside, .actions > *, .socials a, .details > div, .time';
 const layer = document.createElement('div');
 layer.className = 'xlayer';
 layer.setAttribute('aria-hidden', 'true');
@@ -288,7 +291,7 @@ knob.addEventListener('click', () => {
   clearing = setTimeout(() => { framing.boxes = []; layer.replaceChildren(); }, 1400);
 });
 
-// ---- Contact: copy the address ----
+// ---- Contact: copy the address, and show my local time ----
 const copy = document.querySelector('.copy');
 copy.hidden = false;
 copy.addEventListener('click', async () => {
@@ -300,3 +303,8 @@ copy.addEventListener('click', async () => {
   }
   setTimeout(() => { copy.textContent = 'Copy address'; }, 2500);
 });
+const clock = document.querySelector('.clock');
+const format = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const tick = () => { clock.textContent = format.format(new Date()); };
+tick();
+setInterval(tick, 5000);

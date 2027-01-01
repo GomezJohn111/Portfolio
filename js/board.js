@@ -47,9 +47,9 @@ window.Board = (() => {
       this.wide = room > 560;
       const [needed, rows] = SIZES[this.kind](this, room);
       this.cell = Math.max(2, Math.floor((room / needed) * this.dpr)) / this.dpr;
-      // Spare width gets spare discs, with the drawing kept in the middle.
+      // Spare width gets spare discs, with drawings kept in the middle and the name on the left.
       const cols = Math.floor(room / this.cell);
-      this.cols = cols; this.rows = rows; this.inset = (cols - needed) >> 1;
+      this.cols = cols; this.rows = rows; this.inset = this.kind === 'name' ? 0 : (cols - needed) >> 1;
       this.canvas.width = Math.round(cols * this.cell * this.dpr); this.canvas.height = Math.round(rows * this.cell * this.dpr);
       this.canvas.style.width = `${cols * this.cell}px`; this.canvas.style.height = `${rows * this.cell}px`;
       const n = cols * rows;

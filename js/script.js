@@ -1,36 +1,97 @@
-// ---- Navbar: capsule once scrolled, red light under the current section ----
+// ---- The knob: turns with the page, and turns the page ----
 const bar = document.querySelector('.bar');
 const led = document.querySelector('.led');
 const links = [...document.querySelectorAll('.links a')];
-const sections = [...document.querySelectorAll('main section')];
+const sections = [...document.querySelectorAll('main > section')];
+const stops = [...document.querySelectorAll('.stops a')];
+const knob = document.querySelector('.knob');
+const turn = document.querySelector('.turn');
+const STEP = 26; // degrees between stops
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
+const last = sections.length - 1;
+let held = null;
+let goal = 0;
+let shown = still.matches ? 0 : -0.9; // starts turned away, then swings to the first stop
+
+// Scroll position at which each stop begins. Between two stops only the last screenful turns
+// the knob, so it waits at Work while a long list goes by.
+const begin = (i) => Math.min(sections[i].offsetTop, document.documentElement.scrollHeight - innerHeight);
+const span = (i) => Math.max(1, Math.min(innerHeight, begin(i + 1) - begin(i)));
+function position() {
+  let i = 0;
+  while (i < last && scrollY >= begin(i + 1) - 1) i += 1;
+  if (i === last) return last;
+  return i + clamp((scrollY - begin(i + 1)) / span(i) + 1, 0, 1);
+}
+const scrollFor = (p) => { const i = Math.min(Math.floor(p), last - 1); return p === i ? begin(i) : begin(i + 1) - (1 - (p - i)) * span(i); };
+// A real selector rests at each stop and snaps between them.
+const snap = (p) => { const i = Math.floor(p); const f = clamp((p - i - 0.25) * 2, 0, 1); return i + f * f * (3 - 2 * f); };
+
+let running = false;
+function draw() {
+  shown = still.matches ? goal : shown + (goal - shown) * 0.16;
+  if (Math.abs(goal - shown) < 0.001) shown = goal;
+  turn.setAttribute('transform', `rotate(${((shown - last / 2) * STEP).toFixed(2)})`);
+  running = shown !== goal;
+  if (running) requestAnimationFrame(draw);
+}
+function point(p) { goal = p; if (!running) { running = true; requestAnimationFrame(draw); } }
 
 function update() {
-  bar.classList.toggle('is-capsule', window.scrollY > 16);
-  // Capped, so a short section is not skipped over on tall screens.
-  const line = Math.min(window.innerHeight * 0.4, 160);
-  const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-  const current = atEnd ? sections.at(-1) : sections.filter((s) => s.getBoundingClientRect().top <= line).pop();
+  bar.classList.toggle('is-capsule', scrollY > 16);
+  const p = position();
+  if (!held) point(snap(p));
+  const id = `#${sections[Math.round(p)].id}`;
+  stops.forEach((a) => (a.hash === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
   led.style.opacity = 0;
   links.forEach((link) => {
-    if (link.hash !== `#${current?.id}`) return link.removeAttribute('aria-current');
+    if (link.hash !== id) return link.removeAttribute('aria-current');
     link.setAttribute('aria-current', 'true');
     led.style.opacity = 1;
     led.style.transform = `translateX(${link.parentElement.offsetLeft + link.offsetWidth / 2}px)`;
   });
 }
-window.addEventListener('scroll', update, { passive: true });
-window.addEventListener('resize', update);
+addEventListener('scroll', update, { passive: true });
+addEventListener('resize', update);
 document.fonts?.ready.then(update);
 update();
 
-// ---- Knob: see-through mode ----
-const knob = document.querySelector('.knob');
-const FRAMED = '.hero h1, .hero .lead, .knob, main h2, .soon, .project, .year, .calendar-foot, .year-box, .ask, .actions, .details > div';
+const angle = (e) => { const r = knob.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
+knob.addEventListener('pointerdown', (e) => {
+  if (e.button) return;
+  knob.setPointerCapture(e.pointerId);
+  knob.classList.add('held');
+  held = { from: angle(e), turned: 0, start: position() };
+});
+knob.addEventListener('pointermove', (e) => {
+  if (!held) return;
+  const now = angle(e);
+  held.turned += ((now - held.from + 540) % 360) - 180;
+  held.from = now;
+  const p = clamp(held.start + held.turned / STEP, 0, last);
+  point(p);
+  scrollTo({ top: scrollFor(p), behavior: 'instant' });
+});
+function release() {
+  if (!held) return;
+  const moved = Math.abs(held.turned) > 2;
+  held = null;
+  knob.classList.remove('held');
+  if (moved) scrollTo({ top: begin(Math.round(goal)), behavior: still.matches ? 'instant' : 'smooth' });
+  update();
+}
+knob.addEventListener('pointerup', release);
+knob.addEventListener('pointercancel', release);
+
+// ---- See-through mode ----
+const see = document.querySelector('.see');
+const FRAMED = 'h1, .lead, .project, .big, .sub, .when, .calendar-foot, .year-box, .actions > *, .details > div';
 const layer = document.createElement('div');
 layer.className = 'xlayer';
 layer.setAttribute('aria-hidden', 'true');
 document.body.append(layer);
-knob.hidden = false;
+see.hidden = false;
 let clearing;
 
 // One frame per block. Those on screen are drawn in turn; the rest appear with no delay.
@@ -42,7 +103,7 @@ function frame(animate) {
     box.className = animate ? 'xbox' : 'xbox on';
     const seen = r.bottom > 0 && r.top < window.innerHeight;
     box.style.cssText = `left:${r.left}px;top:${r.top + window.scrollY}px;width:${r.width}px;height:${r.height}px;--d:${animate && seen ? turn++ * 70 : 0}ms`;
-    if (el.matches('h1, .soon, .project, .year-box, .actions')) {
+    if (el.matches('h1, .project, .big, .year-box')) {
       const chip = document.createElement('span');
       chip.className = 'inspect-tag';
       chip.textContent = `<${el.tagName.toLowerCase()}.${el.classList[0]}> ${el.offsetWidth} × ${el.offsetHeight}`;
@@ -72,11 +133,11 @@ function dissolve(redraw) {
   setTimeout(() => old.forEach((g) => g.remove()), 700);
 }
 
-knob.addEventListener('click', () => {
+see.addEventListener('click', () => {
   const on = !document.body.classList.contains('xray');
   clearTimeout(clearing);
   dissolve(() => { document.body.classList.toggle('xray', on); Board.seeThrough(on); });
-  knob.setAttribute('aria-pressed', String(on));
+  see.setAttribute('aria-pressed', String(on));
   if (on) return frame(true);
   [...layer.children].forEach((box) => box.classList.remove('on'));
   clearing = setTimeout(() => layer.replaceChildren(), 1400);

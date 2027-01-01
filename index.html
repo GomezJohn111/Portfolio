@@ -33,7 +33,7 @@
       <p class="lead">Front-end developer in Cagayan de Oro. I&nbsp;design and build websites.</p>
     </section>
 
-    <!-- One line runs from the knob to the email button. Everything between hangs off it. -->
+    <!-- One line runs from the knob to the end of the page. Titles sit on its left, content on its right. -->
     <div class="line">
       <span class="track" aria-hidden="true"><span class="runner"></span></span>
 
@@ -44,22 +44,29 @@
 
       <section id="work">
         <h2>Work</h2>
-        <!-- To add a project, copy one article. Sides alternate by themselves.
-             data-icon is the drawing in the frame: "browser", or one or two characters. -->
-        <article class="stop">
-          <div class="frame panel" data-panel="icon" data-icon="browser"></div>
-          <div class="text">
-            <h3>This website</h3>
-            <p>My own portfolio, designed and built with AI help.</p>
-            <p class="note">HTML, CSS, JavaScript</p>
+        <div class="body">
+          <!-- To add a project, copy the article below out of this comment, once per project, and
+               delete the "soon" block. data-icon is the drawing: "browser", or one or two characters.
+          <article class="project">
+            <div class="frame panel" data-panel="icon" data-icon="browser"></div>
+            <div class="text">
+              <h3>Project name</h3>
+              <p>One line about what it is and what you did.</p>
+              <p class="note">Client project · HTML, CSS</p>
+            </div>
+          </article>
+          -->
+          <div class="soon card">
+            <h3>Projects are on the way</h3>
+            <p>Client work and side projects will be listed here as they're finished.</p>
           </div>
-        </article>
+        </div>
       </section>
 
       <section id="experience">
         <h2>Experience</h2>
         <!-- Newest first. To add an entry, copy one li and remove the "now" class. -->
-        <ol>
+        <ol class="body">
           <li class="year now">
             <p class="when">Now</p>
             <div class="text"><h3>Open to job opportunities</h3><p>Looking for a role where I can contribute, learn and grow.</p></div>
@@ -69,12 +76,12 @@
 
       <section id="github">
         <h2>GitHub</h2>
-        <div class="calendar">
+        <div class="body calendar">
           <div class="calendar-foot">
             <p class="total" role="status">Reading GitHub…</p>
             <a href="https://github.com/GomezJohn111">@GomezJohn111</a>
           </div>
-          <div class="year-box">
+          <div class="year-box card">
             <svg class="year-dots" role="img" aria-label="Contribution calendar"></svg>
           </div>
         </div>
@@ -82,8 +89,20 @@
 
       <section id="contact">
         <h2>Contact</h2>
-        <p class="ask">Have a role or a project in mind?</p>
-        <a class="pill big" href="mailto:gomez.johnandre023@gmail.com">Send an Email</a>
+        <div class="body">
+          <p class="ask">Have a role or a project in mind?</p>
+          <div class="actions">
+            <a class="pill big" href="mailto:gomez.johnandre023@gmail.com">Send an Email</a>
+            <button class="copy" type="button" data-copy="gomez.johnandre023@gmail.com" hidden>Copy address</button>
+          </div>
+          <dl class="details card">
+            <div><dt>Email</dt><dd><a href="mailto:gomez.johnandre023@gmail.com">gomez.johnandre023<wbr>@gmail.com</a></dd></div>
+            <div><dt>GitHub</dt><dd><a href="https://github.com/GomezJohn111">github.com/GomezJohn111</a></dd></div>
+            <div><dt>Open to</dt><dd>Job opportunities and client projects</dd></div>
+            <div><dt>Helpful to include</dt><dd>What you need, and when you need it</dd></div>
+            <div><dt>My time now</dt><dd><time class="clock">UTC+8</time> (UTC+8)</dd></div>
+          </dl>
+        </div>
       </section>
     </div>
   </main>

@@ -13,7 +13,8 @@
   --dot: "Doto", monospace;
   --sans: "Space Grotesk", system-ui, sans-serif;
   --mono: "Space Mono", ui-monospace, monospace;
-  --gap: clamp(36px, 5vw, 72px); /* from the line to what hangs off it */
+  --rail: 200px; /* where the line runs, measured from the left of the content */
+  --in: 56px; /* from the line to what hangs off it */
   --ease: cubic-bezier(.2, .8, .2, 1);
   --arrow: url("../assets/cursor/arrow.png") 3 3, auto;
   --hand: url("../assets/cursor/hand.png") 11 3, pointer;
@@ -64,28 +65,23 @@ h3 { font-size: clamp(1.375rem, 2.1vw, 1.75rem); font-weight: 500; line-height: 
 .led { position: absolute; left: 0; bottom: 0; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--orange); opacity: 0; transition: transform .45s var(--ease), opacity .2s; }
 .bar .pill { justify-self: end; }
 
-main { width: min(1120px, 100% - 48px); margin-inline: auto; }
+main { width: min(1040px, 100% - 48px); margin-inline: auto; }
 .panel { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: center; min-width: 0; }
 .panel canvas { display: block; }
 
-/* Hero */
-.hero { display: grid; justify-items: center; padding-top: clamp(112px, 15vh, 168px); }
-.hero h1 { width: min(860px, 100%); }
-.hero .lead { margin-top: 40px; text-align: center; }
-
-/* Words clear the background dots around them */
-.lead, .knob-label, .stop .text > *, .year .text > *, .when { background: var(--page); box-shadow: 0 0 6px 6px var(--page); }
+/* Hero: starts on the same left edge as everything below it */
+.hero { padding: clamp(112px, 15vh, 168px) 0 0 calc(var(--rail) + var(--in)); }
+.hero h1 { justify-items: start; }
+.hero .lead { margin-top: 36px; }
 
 /* The line, with a light that keeps pace as you scroll */
-.line { position: relative; display: grid; justify-items: center; margin-top: 48px; }
-.line > section { width: 100%; display: grid; justify-items: center; padding-top: 120px; scroll-margin-top: -8px; }
-.track { position: absolute; top: 60px; bottom: 28px; left: 50%; width: 1px; background: var(--edge); }
+.line { position: relative; margin-top: 40px; }
+.track { position: absolute; top: 60px; bottom: 96px; left: var(--rail); width: 1px; background: var(--edge); }
 .runner { position: sticky; top: 50vh; display: block; width: 9px; height: 9px; margin-left: -4px; border-radius: 50%; background: var(--orange); }
-h2 { position: relative; padding: 9px 22px; border: 1px solid var(--edge); border-radius: 999px; background: var(--page); font-size: 1.125rem; font-weight: 500; line-height: 1.3; }
 
-/* The knob, seen from straight above */
-.knob { position: relative; display: grid; padding: 0; border: 0; border-radius: 50%; background: none; }
-.knob-label { position: absolute; left: calc(100% + 14px); top: 50%; translate: 0 -50%; font-size: .9375rem; white-space: nowrap; }
+/* The knob, seen from straight above, at the head of the line */
+.knob { position: relative; display: grid; padding: 0; border: 0; border-radius: 50%; background: none; margin-left: calc(var(--rail) - 52px); }
+.knob-label { position: absolute; right: calc(100% + 14px); top: 50%; translate: 0 -50%; font-size: .9375rem; white-space: nowrap; }
 .dial { position: relative; display: grid; place-items: center; width: 104px; height: 104px; border-radius: 50%; background: repeating-conic-gradient(from -61deg, var(--edge) 0 2deg, transparent 2deg 20deg); }
 .dial::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--page); }
 .dial .cap { position: relative; width: 74px; height: 74px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 5px #e0e1e1, 0 0 0 6px var(--edge); rotate: -60deg; transition: rotate .45s var(--ease); }
@@ -94,32 +90,31 @@ h2 { position: relative; padding: 9px 22px; border: 1px solid var(--edge); borde
 .knob[aria-pressed="true"] .cap { rotate: 60deg; }
 
 
-/* Work: picture on one side of the line, words on the other, swapping each time */
-.stop, .year { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--gap) * 2); align-items: center; width: 100%; }
-.stop { margin-top: 64px; }
-.frame { padding: 22px; border: 1px solid var(--line); border-radius: 20px; background: #f8f8f8; }
-.stop:nth-of-type(even) .frame { order: 2; }
-.stop:nth-of-type(even) .text { text-align: right; justify-items: end; }
-/* a hairline branch from the line to the picture, and a node where they meet */
-.stop::before { content: ""; position: absolute; top: 50%; right: 50%; width: var(--gap); height: 1px; background: var(--edge); }
-.stop:nth-of-type(even)::before { right: auto; left: 50%; }
-.stop::after, .year::after { content: ""; position: absolute; left: 50%; top: 50%; width: 13px; height: 13px; translate: -50% -50%; border: 1px solid var(--edge); border-radius: 50%; background: var(--page); }
-.text { position: relative; display: grid; gap: 10px; }
-.text p { max-width: 27em; color: var(--soft); }
+
+/* Every section: title left of the line, content right of it */
+.line > section { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); align-items: start; padding-top: 96px; scroll-margin-top: -8px; }
+h2 { position: relative; justify-self: end; margin-right: 28px; font-size: 1.25rem; font-weight: 500; line-height: 32px; }
+h2::after { content: ""; position: absolute; top: 10px; left: calc(100% + 22px); width: 13px; height: 13px; border: 1px solid var(--edge); border-radius: 50%; background: var(--page); }
+.body { min-width: 0; margin-left: var(--in); }
+.card { border: 1px solid var(--line); border-radius: 20px; background: #f8f8f8; }
+.text { position: relative; display: grid; gap: 8px; }
+.text p, .soon p { color: var(--soft); }
+
+/* Work: a list that grows, one row per project */
+.soon { display: grid; gap: 6px; padding: clamp(20px, 3vw, 32px); }
+.project { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: center; padding: 28px 0; border-top: 1px solid var(--line); }
+.project:first-of-type { padding-top: 0; border-top: 0; }
+.frame { padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: #f8f8f8; }
 .text .note { color: var(--ink); }
 
-/* Experience: year before the line, what happened after it */
-#experience ol { width: 100%; margin-top: 24px; }
-.year { margin-top: 48px; align-items: start; }
-.when { justify-self: end; font-size: clamp(2.25rem, 4.4vw, 3.25rem); line-height: 1; }
-.year::after { top: 18px; }
-.now::after { background: var(--ink); border-color: var(--ink); }
-.draft .when, .draft h3 { color: #6a6d6d; }
-.year .text { gap: 6px; }
+/* Experience */
+.year { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 20px; align-items: baseline; padding: 24px 0; border-top: 1px solid var(--line); }
+.year:first-child { padding-top: 0; border-top: 0; }
+.when { font-size: 2.25rem; line-height: 32px; }
 
 /* GitHub calendar */
-.calendar { position: relative; width: 100%; margin-top: 48px; }
-.year-box { padding: clamp(18px, 3vw, 36px); border: 1px solid var(--line); border-radius: 20px; background: #f8f8f8; }
+.calendar { position: relative; }
+.year-box { padding: clamp(16px, 2.6vw, 30px); }
 .year-dots { display: block; width: 100%; height: auto; }
 .year-dots circle { fill: #a4a8a8; }
 .year-dots .l1 { fill: #858989; }
@@ -127,49 +122,57 @@ h2 { position: relative; padding: 9px 22px; border: 1px solid var(--edge); borde
 .year-dots .l3 { fill: #2c2e2e; }
 .year-dots .l4 { fill: #000; }
 .year-dots .today { fill: var(--orange); }
-.calendar-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; margin-bottom: 10px; padding-inline: 4px; font-size: .8125rem; color: var(--soft); }
+.calendar-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 24px; min-height: 32px; margin-bottom: 10px; padding-inline: 4px; font-size: .8125rem; color: var(--soft); }
 .calendar-foot > * { background: var(--page); }
-.calendar-foot a { text-underline-offset: 5px; text-decoration-thickness: 1px; text-decoration-color: var(--orange); }
+.calendar-foot a, .details a { text-underline-offset: 5px; text-decoration-thickness: 1px; text-decoration-color: var(--orange); }
 
-/* Contact: the line ends in the button */
+/* Contact */
 #contact { padding-bottom: 96px; }
-.track { bottom: 124px; }
-.ask { position: relative; margin: 40px 0; padding: 10px 24px; background: var(--page); font-size: clamp(1.625rem, 3.6vw, 2.75rem); font-weight: 500; line-height: 1.15; letter-spacing: -.025em; text-align: center; text-wrap: balance; }
-#contact .pill { position: relative; }
+.ask { font-size: clamp(1.75rem, 3.6vw, 2.75rem); font-weight: 500; line-height: 1.15; letter-spacing: -.025em; text-wrap: balance; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.copy { min-height: 56px; min-width: 168px; padding: 0 26px; border: 1px solid var(--edge); border-radius: 999px; background: #f8f8f8; font-weight: 500; font-size: 1.0625rem; cursor: var(--hand); transition: background-color .2s, color .2s; }
+.copy:hover { background: var(--ink); color: #fff; }
+.details { margin-top: 40px; padding: 4px clamp(18px, 2.6vw, 30px); }
+.details > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 16px; padding: 16px 0; border-top: 1px solid var(--line); }
+.details > div:first-child { border-top: 0; }
+.details dt { color: var(--soft); }
+.details dd { overflow-wrap: anywhere; }
 
-/* See-through: every block shows its frame, every dot shows its coil */
-.xray :is(header, nav, main, section, article, div, ul, ol, li, h1) { outline: 1px dashed #c93a16; outline-offset: -1px; }
-.xray :is(.frame, .year-box, .calendar-foot > *, h2, .ask) { background: transparent; }
-.xray :is(.lead, .knob-label, .text > *, .when) { background: none; box-shadow: none; }
-.xray .year-dots circle { fill: none; stroke: currentColor; stroke-width: .05; }
+/* See-through: frames are drawn over each block, one after another, top to bottom */
+.xlayer { position: absolute; left: 0; top: 0; width: 100%; height: 0; z-index: 10; pointer-events: none; }
+.xbox { position: absolute; }
+.xbox::before, .xbox::after { content: ""; position: absolute; inset: 0; transition: transform .5s var(--ease) var(--d), opacity .3s var(--d); opacity: 0; }
+.xbox::before { border-block: 1px dashed #c93a16; transform: scaleX(0); transform-origin: left; }
+.xbox::after { border-inline: 1px dashed #c93a16; transform: scaleY(0); transform-origin: top; }
+.xbox.on::before, .xbox.on::after { opacity: 1; transform: none; }
+.inspect-tag { position: absolute; top: 0; right: 0; translate: 0 -50%; padding: 0 6px; background: #c93a16; color: #fff; font: 400 11px/1.6 var(--mono); white-space: nowrap; opacity: 0; transition: opacity .3s calc(var(--d) + .3s); }
+.xbox.on .inspect-tag { opacity: 1; }
+.card, .frame, .copy, .pill, .dial .cap, .year-dots circle, .bar-inner { transition: background-color .5s, color .5s, box-shadow .5s, fill .5s, stroke .5s, rotate .45s var(--ease), max-width .5s var(--ease), padding .5s var(--ease), border-color .3s; }
+.ghost { position: absolute; pointer-events: none; transition: opacity .6s; }
+.xray :is(.card, .frame, .copy) { background: transparent; }
+.xray .year-dots circle { fill: transparent; stroke: #000; stroke-width: .05; }
 .xray .pill, .xray .dial .cap { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--orange); }
-.inspect-tag { position: absolute; top: 0; right: 0; z-index: 2; translate: 0 -100%; padding: 0 6px; background: #c93a16; color: #fff; font: 400 11px/1.6 var(--mono); letter-spacing: 0; white-space: nowrap; pointer-events: none; }
 
 @media (max-width: 760px) {
-  body { background-size: 170px 170px; }
   /* The line moves to the left edge, and everything sits to its right */
+  :root { --rail: 12px; --in: 20px; }
   main { width: calc(100% - 32px); }
-  .hero { justify-items: start; padding-top: 96px; }
-  .hero .lead { margin-top: 28px; text-align: left; }
-  .line { justify-items: start; margin-top: 32px; --in: 32px; }
-  .line > section { justify-items: start; padding-top: 72px; scroll-margin-top: 8px; }
-  .track { left: 12px; top: 192px; }
+  .hero { padding: 96px 0 0; }
+  .hero .lead { margin-top: 28px; }
+  .line { margin-top: 32px; }
   .knob { margin-left: 0; }
-  .stop, .year { grid-template-columns: minmax(0, 1fr); row-gap: 18px; padding-left: var(--in); }
-  .stop { margin-top: 32px; }
-  .stop:nth-of-type(even) .frame { order: 0; }
-  .stop:nth-of-type(even) .text { text-align: left; justify-items: start; }
-  .stop::before, .stop:nth-of-type(even)::before { left: 12px; right: auto; top: 48px; width: calc(var(--in) - 12px); }
-  .stop::after { left: 12px; top: 48px; }
-  .year { row-gap: 10px; margin-top: 36px; }
-  .year::after { left: 12px; }
-  .when { justify-self: start; }
-  .calendar { margin-top: 32px; }
-  .calendar-foot { padding-left: var(--in); }
-  .year-box { padding: 16px 12px; border-radius: 16px; }
-  .ask { margin: 24px 0; padding: 8px 0 8px var(--in); background: none; text-align: left; }
+  .knob-label { right: auto; left: calc(100% + 14px); }
+  .track { top: 180px; bottom: 64px; }
+  .line > section { grid-template-columns: minmax(0, 1fr); row-gap: 20px; padding-top: 64px; scroll-margin-top: 8px; }
+  h2 { justify-self: start; margin: 0 0 0 calc(var(--rail) + var(--in)); }
+  h2::after { left: calc(-1 * var(--in) - 6px); }
+  .body { margin-left: calc(var(--rail) + var(--in)); }
+  .project { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .year { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .year-box { padding: 14px 10px; border-radius: 16px; }
+  .actions > * { justify-content: center; flex: 1 1 100%; }
+  .details > div { grid-template-columns: minmax(0, 1fr); }
   #contact { padding-bottom: 64px; }
-  .track { bottom: 92px; }
 }
 @media (max-width: 600px) {
   .bar-inner { grid-template-columns: auto 1fr; margin-top: 10px; padding: 8px 4px; }

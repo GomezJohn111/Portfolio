@@ -250,7 +250,7 @@ knob.addEventListener('click', () => {
   clearing = setTimeout(() => { framing.boxes = []; layer.replaceChildren(); }, 1400);
 });
 
-// ---- Contact: copy the address, and show my local time ----
+// ---- Contact: copy the address ----
 const copy = document.querySelector('.copy');
 copy.hidden = false;
 copy.addEventListener('click', async () => {
@@ -262,8 +262,3 @@ copy.addEventListener('click', async () => {
   }
   setTimeout(() => { copy.textContent = 'Copy address'; }, 2500);
 });
-const clock = document.querySelector('.clock');
-const format = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-const tick = () => { clock.textContent = format.format(new Date()); };
-tick();
-setInterval(tick, 5000);

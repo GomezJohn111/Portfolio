@@ -58,6 +58,9 @@ Object.keys(picked).forEach((name) => {
   if (panel && entries.length) { fill(entries[0]); if (name === 'experience') list.querySelector('[data-key]').setAttribute('aria-pressed', 'true'); }
 });
 
+// With nothing to list, Background is left out altogether.
+if (!CONTENT.education.length && !CONTENT.certifications.length) document.querySelector('#background')?.remove();
+
 // ---- Work: the visitor chooses a list or a grid, and it is remembered ----
 const work = document.querySelector('#work');
 const views = document.querySelector('.views');

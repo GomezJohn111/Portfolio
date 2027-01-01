@@ -8,6 +8,10 @@ const make = (tag, props = {}, ...children) => {
 const sample = () => make('span', { className: 'tag', textContent: 'Sample' });
 
 // ---- Lists: pick an entry and the display shows it ----
+const picture = (entry) => (entry.image
+  ? make('img', { src: entry.image, alt: `Cover picture of ${entry.name}`, width: 720, height: 378 })
+  : make('span', { className: 'blank', textContent: 'Picture goes here' }));
+const linksOf = (entry) => entry.links?.length && make('p', { className: 'go' }, ...entry.links.map(([text, href]) => make('a', { href, textContent: text })));
 const picked = { projects: 0, experience: -1, education: -1, certifications: -1 };
 Object.keys(picked).forEach((name) => {
   const list = document.querySelector(`[data-list="${name}"]`);
@@ -16,33 +20,48 @@ Object.keys(picked).forEach((name) => {
   const fill = (entry) => {
     if (!panel) return;
     panel.replaceChildren(...[
-      entry.image ? make('img', { src: entry.image, alt: `Cover picture of ${entry.name}`, width: 720, height: 378 })
-        : name === 'projects' && make('div', { className: 'blank', textContent: 'Picture goes here' }),
+      (entry.image || name === 'projects') && picture(entry),
       make('p', { textContent: entry.about || '' }),
-      entry.links?.length && make('p', { className: 'go' }, ...entry.links.map(([text, href]) => make('a', { href, textContent: text }))),
+      linksOf(entry),
     ].filter(Boolean));
   };
   const choose = (i) => {
     if (picked[name] === i) return;
     // The other list in the same section lets go, so only one entry is lit.
-    list.closest('section').querySelectorAll('.row').forEach((row) => row.setAttribute('aria-pressed', 'false'));
+    list.closest('section').querySelectorAll('[data-key]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.key === `${name}-${i}`)));
     Object.keys(picked).forEach((other) => { if (other !== name && other !== 'projects' && name !== 'projects') picked[other] = -1; });
     picked[name] = i;
-    list.children[i].firstChild.setAttribute('aria-pressed', 'true');
     fill(entries[i]);
     draw(true);
   };
-  list.append(...entries.map((entry, i) => {
-    const row = make('button', { type: 'button', className: 'row' },
+  // A button that stands for one entry: a line in the list, or the face of a card.
+  const button = (entry, i, className, ...first) => {
+    const el = make('button', { type: 'button', className }, ...first,
       make('span', { className: 'name' }, entry.name, entry.sample && sample()),
       make('span', { className: 'line', textContent: entry.line }));
-    row.setAttribute('aria-pressed', String(picked[name] === i));
-    ['pointerenter', 'focus', 'click'].forEach((type) => row.addEventListener(type, () => choose(i)));
-    return make('li', {}, row);
-  }));
+    el.dataset.key = `${name}-${i}`;
+    el.setAttribute('aria-pressed', String(picked[name] === i));
+    ['pointerenter', 'focus', 'click'].forEach((type) => el.addEventListener(type, () => choose(i)));
+    return el;
+  };
+  list.append(...entries.map((entry, i) => make('li', {}, button(entry, i, 'row'))));
+  document.querySelector(`[data-cards="${name}"]`)?.append(...entries.map((entry, i) =>
+    make('li', { className: 'card' }, button(entry, i, 'face', picture(entry)), linksOf(entry))));
   // Work and Experience open with their first entry showing in the panel.
-  if (panel && entries.length) { fill(entries[0]); if (name === 'experience') list.children[0].firstChild.setAttribute('aria-pressed', 'true'); }
+  if (panel && entries.length) { fill(entries[0]); if (name === 'experience') list.querySelector('[data-key]').setAttribute('aria-pressed', 'true'); }
 });
+
+// ---- Work: the visitor chooses a list or a grid, and it is remembered ----
+const work = document.querySelector('#work');
+const views = document.querySelector('.views');
+const showAs = (view) => {
+  work.dataset.view = view;
+  views.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+};
+let savedView;
+try { savedView = localStorage.getItem('work-view'); } catch { /* private mode */ }
+showAs(savedView === 'grid' ? 'grid' : 'list');
+views.hidden = false;
 
 // ---- Carousel: one line about me at a time ----
 const slides = document.querySelector('.slides');
@@ -50,8 +69,12 @@ const steps = document.querySelector('.steps');
 const carousel = document.querySelector('.carousel');
 let slide = 0;
 const turnTo = (i) => {
+  const before = slide;
   slide = (i + CONTENT.taglines.length) % CONTENT.taglines.length;
-  [...slides.children].forEach((p, k) => p.classList.toggle('now', k === slide));
+  [...slides.children].forEach((p, k) => {
+    p.classList.toggle('now', k === slide);
+    p.classList.toggle('gone', k === before && k !== slide);
+  });
   [...steps.children].forEach((b, k) => b.setAttribute('aria-current', String(k === slide)));
 };
 CONTENT.taglines.forEach((text, i) => {
@@ -130,7 +153,7 @@ function update(settle = false) {
 }
 
 // ---- See-through frames: drawn around each block of the section on show ----
-const FRAMED = 'h1, h2, h3, .slides, .steps, .knob, .lead, .rows > li, .panel, section:not(#top) .say, p.aside, .actions > *, .socials a, .details > div';
+const FRAMED = 'h1, h2, h3, .slides, .steps, .knob, .lead, .rows > li, .panel, .card, .views button, section:not(#top) .say, p.aside, .actions > *, .socials a, .details > div';
 const layer = document.createElement('div');
 layer.className = 'xlayer';
 layer.setAttribute('aria-hidden', 'true');
@@ -140,7 +163,7 @@ const framing = {
   boxes: [],
   // One frame per block, drawn in turn from the top.
   draw(animate) {
-    this.boxes = [...sections[current].querySelectorAll(FRAMED)].map((el, i) => {
+    this.boxes = [...sections[current].querySelectorAll(FRAMED)].filter((el) => el.getClientRects().length).map((el, i) => {
       const box = make('div', { className: animate ? 'xbox' : 'xbox on' });
       box.style.setProperty('--d', `${animate ? i * 70 : 0}ms`);
       return [box, el];
@@ -187,9 +210,24 @@ sections.forEach((s, i) => s.addEventListener('focusin', (e) => {
   else if (top < floor) scrollBy(0, top - floor);
 }));
 
+views.addEventListener('click', (e) => {
+  const view = e.target.closest('button')?.dataset.view;
+  if (!view || view === work.dataset.view) return;
+  showAs(view);
+  try { localStorage.setItem('work-view', view); } catch { /* private mode */ }
+  framing.arrive();
+});
+
 // Things that take turns. Both wait while someone is reading, touching or not looking.
 const busy = (el) => still.matches || document.hidden || el.matches(':hover') || el.matches(':focus-within');
-setInterval(() => { if (current === 0 && !busy(carousel)) turnTo(slide + 1); }, 5500);
+// The lines about me keep moving under a resting mouse. Keyboard focus or picking a dot gives time to read.
+let turned = Date.now();
+steps.addEventListener('click', () => { turned = Date.now(); });
+setInterval(() => {
+  if (current !== 0 || still.matches || document.hidden || carousel.querySelector(':focus-visible') || Date.now() - turned < 4500) return;
+  turned = Date.now();
+  turnTo(slide + 1);
+}, 500);
 setInterval(() => {
   if (sections[current].id !== 'contact' || busy(screen)) return;
   expression = (expression + 1) % CONTENT.expressions.length;

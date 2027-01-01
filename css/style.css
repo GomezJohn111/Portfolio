@@ -129,6 +129,13 @@ h1, h2, h3 { align-self: start; font-size: 1.0625rem; font-weight: 500; line-hei
 .line { color: var(--muted); font-size: .9375rem; line-height: 1.4; }
 .tag { padding: 0 8px; border: 1px dashed var(--frame); border-radius: 99px; color: var(--muted); font-size: .75rem; font-weight: 400; line-height: 1.5; }
 /* Work can be read as a list or as a grid of cards */
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
+.all, .back { font-size: .9375rem; font-weight: 500; text-underline-offset: 5px; text-decoration-color: var(--orange); text-decoration-thickness: 1px; }
+.all:hover, .back:hover { color: var(--soft); }
+/* The projects page: a shorter display leaves room for a long list */
+:root.all-page { --screen: min(32svh, 22vw, 290px); }
+@media (max-width: 860px) { :root.all-page { --screen: min(30svh, 30vw, 260px); } }
+@media (max-width: 660px) { :root.all-page { --screen: min(30svh, 56vw); } }
 .views { display: flex; gap: 8px; margin-top: 14px; }
 .views button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: none; transition: border-color .2s, color .2s; }
 .views button:hover, .views button[aria-pressed="true"] { border-color: var(--orange); }

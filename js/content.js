@@ -14,6 +14,7 @@ window.CONTENT = {
     'Design it, build it, ship it, then keep making it better.',
   ],
 
+  // The home page shows the first three. The projects page shows them all, in this order.
   // "art" can be fish, calendar or chart (drawn in js/board.js).
   projects: [
     {
@@ -39,6 +40,30 @@ window.CONTENT = {
       about: 'A made-up side project: daily totals, low-stock warnings and a weekly chart.',
       links: [],
       screen: { wide: ['DASHBOARD'], narrow: ['DASH', 'BOARD'], art: 'chart' },
+    },
+    {
+      sample: true,
+      name: 'Cafe menu',
+      line: 'A menu that the owner can update from a phone.',
+      about: 'A made-up side project: dishes, prices and what is sold out today.',
+      links: [],
+      screen: { wide: ['CAFE MENU'], narrow: ['CAFE', 'MENU'], art: 'chart' },
+    },
+    {
+      sample: true,
+      name: 'Class portal',
+      line: 'Schedules, grades and notices in one place.',
+      about: 'A made-up client project: a sign-in for students and a page for teachers.',
+      links: [],
+      screen: { wide: ['CLASSES'], narrow: ['CLASS'], art: 'calendar' },
+    },
+    {
+      sample: true,
+      name: 'Event tickets',
+      line: 'Sign up, get a code, show it at the door.',
+      about: 'A made-up client project: registration, a guest list and check-in.',
+      links: [],
+      screen: { wide: ['TICKETS'], narrow: ['TICK', 'ETS'], art: 'chart' },
     },
   ],
 

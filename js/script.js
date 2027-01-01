@@ -7,6 +7,9 @@ const make = (tag, props = {}, ...children) => {
 };
 const sample = () => make('span', { className: 'tag', textContent: 'Sample' });
 
+// This file runs both the home page and the projects page, so a part that a page lacks is skipped.
+const HOME_PROJECTS = 3; // the home page shows the first few; "See all" opens the rest
+
 // ---- Lists: pick an entry and the display shows it ----
 const picture = (entry) => (entry.image
   ? make('img', { src: entry.image, alt: `Cover picture of ${entry.name}`, width: 720, height: 378 })
@@ -16,7 +19,9 @@ const picked = { projects: 0, experience: -1, education: -1, certifications: -1 
 Object.keys(picked).forEach((name) => {
   const list = document.querySelector(`[data-list="${name}"]`);
   const panel = document.querySelector(`[data-panel="${name}"]`);
-  const entries = CONTENT[name];
+  if (!list) return;
+  const featured = name === 'projects' && document.querySelector('.all');
+  const entries = featured ? CONTENT[name].slice(0, HOME_PROJECTS) : CONTENT[name];
   const fill = (entry) => {
     if (!panel) return;
     panel.replaceChildren(...[
@@ -62,7 +67,7 @@ const showAs = (view) => {
 };
 let savedView;
 try { savedView = localStorage.getItem('work-view'); } catch { /* private mode */ }
-showAs(savedView === 'grid' ? 'grid' : 'list');
+showAs(['list', 'grid'].includes(savedView) ? savedView : work.dataset.start || 'list');
 views.hidden = false;
 
 // ---- Carousel: one line about me at a time ----
@@ -79,14 +84,14 @@ const turnTo = (i) => {
   });
   [...steps.children].forEach((b, k) => b.setAttribute('aria-current', String(k === slide)));
 };
-CONTENT.taglines.forEach((text, i) => {
+if (slides) CONTENT.taglines.forEach((text, i) => {
   slides.append(make('p', { className: 'say', textContent: text }));
   const step = make('button', { type: 'button' });
   step.setAttribute('aria-label', `Show line ${i + 1} of ${CONTENT.taglines.length}`);
   step.addEventListener('click', () => turnTo(i));
   steps.append(step);
 });
-turnTo(0);
+if (slides) turnTo(0);
 
 // ---- Stops: the page scrolls normally, and the display follows the section being read ----
 const bar = document.querySelector('.bar');
@@ -139,7 +144,7 @@ function update() {
 }
 
 // ---- See-through frames: drawn around each block of the page ----
-const FRAMED = 'h1, h2, h3, .slides, .steps, .knob, .lead, .rows > li, .panel, .card, .views button, section:not(#top) .say, p.aside, .actions > *, .socials a, .details > div, .time';
+const FRAMED = 'h1, h2, h3, .slides, .steps, .knob, .lead, .rows > li, .panel, .card, .views button, section:not(#top) .say, .all, p.aside, .actions > *, .socials a, .details > div, .time';
 const layer = document.createElement('div');
 layer.className = 'xlayer';
 layer.setAttribute('aria-hidden', 'true');
@@ -181,9 +186,9 @@ views.addEventListener('click', (e) => {
 const busy = (el) => still.matches || document.hidden || el.matches(':hover') || el.matches(':focus-within');
 // The lines about me keep moving under a resting mouse. Keyboard focus or picking a dot gives time to read.
 let turned = Date.now();
-steps.addEventListener('click', () => { turned = Date.now(); });
+steps?.addEventListener('click', () => { turned = Date.now(); });
 setInterval(() => {
-  if (current !== 0 || still.matches || document.hidden || carousel.querySelector(':focus-visible') || Date.now() - turned < 4500) return;
+  if (!slides || current !== 0 || still.matches || document.hidden || carousel.querySelector(':focus-visible') || Date.now() - turned < 4500) return;
   turned = Date.now();
   turnTo(slide + 1);
 }, 500);
@@ -220,7 +225,7 @@ theme.addEventListener('click', () => {
 
 // ---- See-through mode ----
 const knob = document.querySelector('.knob');
-knob.hidden = false;
+if (knob) knob.hidden = false;
 let clearing;
 
 // The display redraws at once, so the old picture is laid on top and faded away.
@@ -236,7 +241,7 @@ function dissolve(redraw) {
   setTimeout(() => ghost.remove(), 700);
 }
 
-knob.addEventListener('click', () => {
+knob?.addEventListener('click', () => {
   const on = !document.body.classList.contains('xray');
   clearTimeout(clearing);
   dissolve(() => { document.body.classList.toggle('xray', on); Board.seeThrough(on); });
@@ -249,8 +254,8 @@ knob.addEventListener('click', () => {
 
 // ---- Contact: copy the address, and show my local time ----
 const copy = document.querySelector('.copy');
-copy.hidden = false;
-copy.addEventListener('click', async () => {
+if (copy) copy.hidden = false;
+copy?.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(copy.dataset.copy);
     copy.textContent = 'Address copied';
@@ -261,6 +266,6 @@ copy.addEventListener('click', async () => {
 });
 const clock = document.querySelector('.clock');
 const format = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-const tick = () => { clock.textContent = format.format(new Date()); };
+const tick = () => { if (clock) clock.textContent = format.format(new Date()); };
 tick();
 setInterval(tick, 5000);

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" class="all-page">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects, John Andre B. Gomez</title>
+  <meta name="description" content="Projects by John Andre Gomez.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23F0512A'/%3E%3Cpath d='M11 21 21 11' stroke='%23000' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <script>
+    // Set the theme before anything is drawn, so the page never flashes the wrong one.
+    (() => { let saved; try { saved = localStorage.getItem('theme'); } catch { /* private mode */ }
+      document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/board.js"></script>
+  <script defer src="js/content.js"></script>
+  <script defer src="js/script.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <nav class="bar-inner" aria-label="Main">
+      <a class="brand" href="index.html#top" aria-label="John Andre B. Gomez, back to top">JG</a>
+      <ul class="links">
+        <li><a href="index.html#work">Work</a></li>
+        <li><a href="index.html#experience">Experience</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+        <li class="led" aria-hidden="true"></li>
+      </ul>
+      <div class="tools">
+        <a class="pill" href="mailto:gomez.johnandre023@gmail.com">Send an Email</a>
+        <button class="theme" type="button" aria-label="Dark mode" aria-pressed="false" hidden><span class="sun"><svg viewBox="0 0 9 9" aria-hidden="true"><circle cx="4.5" cy="0.5" r=".46"/><circle cx="1.5" cy="1.5" r=".46"/><circle cx="7.5" cy="1.5" r=".46"/><circle cx="3.5" cy="2.5" r=".46"/><circle cx="4.5" cy="2.5" r=".46"/><circle cx="5.5" cy="2.5" r=".46"/><circle cx="2.5" cy="3.5" r=".46"/><circle cx="3.5" cy="3.5" r=".46"/><circle cx="4.5" cy="3.5" r=".46"/><circle cx="5.5" cy="3.5" r=".46"/><circle cx="6.5" cy="3.5" r=".46"/><circle cx="0.5" cy="4.5" r=".46"/><circle cx="2.5" cy="4.5" r=".46"/><circle cx="3.5" cy="4.5" r=".46"/><circle cx="4.5" cy="4.5" r=".46"/><circle cx="5.5" cy="4.5" r=".46"/><circle cx="6.5" cy="4.5" r=".46"/><circle cx="8.5" cy="4.5" r=".46"/><circle cx="2.5" cy="5.5" r=".46"/><circle cx="3.5" cy="5.5" r=".46"/><circle cx="4.5" cy="5.5" r=".46"/><circle cx="5.5" cy="5.5" r=".46"/><circle cx="6.5" cy="5.5" r=".46"/><circle cx="3.5" cy="6.5" r=".46"/><circle cx="4.5" cy="6.5" r=".46"/><circle cx="5.5" cy="6.5" r=".46"/><circle cx="1.5" cy="7.5" r=".46"/><circle cx="7.5" cy="7.5" r=".46"/><circle cx="4.5" cy="8.5" r=".46"/></svg></span><span class="moon"><svg viewBox="0 0 9 8" aria-hidden="true"><circle cx="3.5" cy="0.5" r=".46"/><circle cx="4.5" cy="0.5" r=".46"/><circle cx="5.5" cy="0.5" r=".46"/><circle cx="6.5" cy="0.5" r=".46"/><circle cx="2.5" cy="1.5" r=".46"/><circle cx="3.5" cy="1.5" r=".46"/><circle cx="4.5" cy="1.5" r=".46"/><circle cx="1.5" cy="2.5" r=".46"/><circle cx="2.5" cy="2.5" r=".46"/><circle cx="3.5" cy="2.5" r=".46"/><circle cx="1.5" cy="3.5" r=".46"/><circle cx="2.5" cy="3.5" r=".46"/><circle cx="3.5" cy="3.5" r=".46"/><circle cx="1.5" cy="4.5" r=".46"/><circle cx="2.5" cy="4.5" r=".46"/><circle cx="3.5" cy="4.5" r=".46"/><circle cx="1.5" cy="5.5" r=".46"/><circle cx="2.5" cy="5.5" r=".46"/><circle cx="3.5" cy="5.5" r=".46"/><circle cx="4.5" cy="5.5" r=".46"/><circle cx="2.5" cy="6.5" r=".46"/><circle cx="3.5" cy="6.5" r=".46"/><circle cx="4.5" cy="6.5" r=".46"/><circle cx="5.5" cy="6.5" r=".46"/><circle cx="6.5" cy="6.5" r=".46"/><circle cx="8.5" cy="6.5" r=".46"/><circle cx="3.5" cy="7.5" r=".46"/><circle cx="4.5" cy="7.5" r=".46"/><circle cx="5.5" cy="7.5" r=".46"/><circle cx="6.5" cy="7.5" r=".46"/><circle cx="7.5" cy="7.5" r=".46"/></svg></span></button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- The same flip-dot display, a little shorter so more projects fit under it. -->
+  <div class="stage" aria-hidden="true"><div class="screen"><canvas></canvas></div></div>
+
+  <!-- Every project in js/content.js is listed here. -->
+  <main id="main">
+    <section id="work" data-start="grid">
+      <div class="inner">
+        <div>
+          <div class="head">
+            <h1>All projects</h1>
+            <a class="back" href="index.html#work">Back</a>
+          </div>
+          <div class="views" role="group" aria-label="Show work as" hidden>
+            <button type="button" data-view="list" aria-label="List" title="List"><svg viewBox="0 0 9 8" aria-hidden="true"><circle cx="0.5" cy="0.5" r=".46"/><circle cx="1.5" cy="0.5" r=".46"/><circle cx="3.5" cy="0.5" r=".46"/><circle cx="4.5" cy="0.5" r=".46"/><circle cx="5.5" cy="0.5" r=".46"/><circle cx="6.5" cy="0.5" r=".46"/><circle cx="7.5" cy="0.5" r=".46"/><circle cx="8.5" cy="0.5" r=".46"/><circle cx="0.5" cy="1.5" r=".46"/><circle cx="1.5" cy="1.5" r=".46"/><circle cx="3.5" cy="1.5" r=".46"/><circle cx="4.5" cy="1.5" r=".46"/><circle cx="5.5" cy="1.5" r=".46"/><circle cx="6.5" cy="1.5" r=".46"/><circle cx="7.5" cy="1.5" r=".46"/><circle cx="8.5" cy="1.5" r=".46"/><circle cx="0.5" cy="3.5" r=".46"/><circle cx="1.5" cy="3.5" r=".46"/><circle cx="3.5" cy="3.5" r=".46"/><circle cx="4.5" cy="3.5" r=".46"/><circle cx="5.5" cy="3.5" r=".46"/><circle cx="6.5" cy="3.5" r=".46"/><circle cx="7.5" cy="3.5" r=".46"/><circle cx="8.5" cy="3.5" r=".46"/><circle cx="0.5" cy="4.5" r=".46"/><circle cx="1.5" cy="4.5" r=".46"/><circle cx="3.5" cy="4.5" r=".46"/><circle cx="4.5" cy="4.5" r=".46"/><circle cx="5.5" cy="4.5" r=".46"/><circle cx="6.5" cy="4.5" r=".46"/><circle cx="7.5" cy="4.5" r=".46"/><circle cx="8.5" cy="4.5" r=".46"/><circle cx="0.5" cy="6.5" r=".46"/><circle cx="1.5" cy="6.5" r=".46"/><circle cx="3.5" cy="6.5" r=".46"/><circle cx="4.5" cy="6.5" r=".46"/><circle cx="5.5" cy="6.5" r=".46"/><circle cx="6.5" cy="6.5" r=".46"/><circle cx="7.5" cy="6.5" r=".46"/><circle cx="8.5" cy="6.5" r=".46"/><circle cx="0.5" cy="7.5" r=".46"/><circle cx="1.5" cy="7.5" r=".46"/><circle cx="3.5" cy="7.5" r=".46"/><circle cx="4.5" cy="7.5" r=".46"/><circle cx="5.5" cy="7.5" r=".46"/><circle cx="6.5" cy="7.5" r=".46"/><circle cx="7.5" cy="7.5" r=".46"/><circle cx="8.5" cy="7.5" r=".46"/></svg></button>
+            <button type="button" data-view="grid" aria-label="Grid" title="Grid"><svg viewBox="0 0 9 9" aria-hidden="true"><circle cx="0.5" cy="0.5" r=".46"/><circle cx="1.5" cy="0.5" r=".46"/><circle cx="2.5" cy="0.5" r=".46"/><circle cx="3.5" cy="0.5" r=".46"/><circle cx="5.5" cy="0.5" r=".46"/><circle cx="6.5" cy="0.5" r=".46"/><circle cx="7.5" cy="0.5" r=".46"/><circle cx="8.5" cy="0.5" r=".46"/><circle cx="0.5" cy="1.5" r=".46"/><circle cx="1.5" cy="1.5" r=".46"/><circle cx="2.5" cy="1.5" r=".46"/><circle cx="3.5" cy="1.5" r=".46"/><circle cx="5.5" cy="1.5" r=".46"/><circle cx="6.5" cy="1.5" r=".46"/><circle cx="7.5" cy="1.5" r=".46"/><circle cx="8.5" cy="1.5" r=".46"/><circle cx="0.5" cy="2.5" r=".46"/><circle cx="1.5" cy="2.5" r=".46"/><circle cx="2.5" cy="2.5" r=".46"/><circle cx="3.5" cy="2.5" r=".46"/><circle cx="5.5" cy="2.5" r=".46"/><circle cx="6.5" cy="2.5" r=".46"/><circle cx="7.5" cy="2.5" r=".46"/><circle cx="8.5" cy="2.5" r=".46"/><circle cx="0.5" cy="3.5" r=".46"/><circle cx="1.5" cy="3.5" r=".46"/><circle cx="2.5" cy="3.5" r=".46"/><circle cx="3.5" cy="3.5" r=".46"/><circle cx="5.5" cy="3.5" r=".46"/><circle cx="6.5" cy="3.5" r=".46"/><circle cx="7.5" cy="3.5" r=".46"/><circle cx="8.5" cy="3.5" r=".46"/><circle cx="0.5" cy="5.5" r=".46"/><circle cx="1.5" cy="5.5" r=".46"/><circle cx="2.5" cy="5.5" r=".46"/><circle cx="3.5" cy="5.5" r=".46"/><circle cx="5.5" cy="5.5" r=".46"/><circle cx="6.5" cy="5.5" r=".46"/><circle cx="7.5" cy="5.5" r=".46"/><circle cx="8.5" cy="5.5" r=".46"/><circle cx="0.5" cy="6.5" r=".46"/><circle cx="1.5" cy="6.5" r=".46"/><circle cx="2.5" cy="6.5" r=".46"/><circle cx="3.5" cy="6.5" r=".46"/><circle cx="5.5" cy="6.5" r=".46"/><circle cx="6.5" cy="6.5" r=".46"/><circle cx="7.5" cy="6.5" r=".46"/><circle cx="8.5" cy="6.5" r=".46"/><circle cx="0.5" cy="7.5" r=".46"/><circle cx="1.5" cy="7.5" r=".46"/><circle cx="2.5" cy="7.5" r=".46"/><circle cx="3.5" cy="7.5" r=".46"/><circle cx="5.5" cy="7.5" r=".46"/><circle cx="6.5" cy="7.5" r=".46"/><circle cx="7.5" cy="7.5" r=".46"/><circle cx="8.5" cy="7.5" r=".46"/><circle cx="0.5" cy="8.5" r=".46"/><circle cx="1.5" cy="8.5" r=".46"/><circle cx="2.5" cy="8.5" r=".46"/><circle cx="3.5" cy="8.5" r=".46"/><circle cx="5.5" cy="8.5" r=".46"/><circle cx="6.5" cy="8.5" r=".46"/><circle cx="7.5" cy="8.5" r=".46"/><circle cx="8.5" cy="8.5" r=".46"/></svg></button>
+          </div>
+        </div>
+        <ul class="rows" data-list="projects"></ul>
+        <div class="panel" data-panel="projects"></div>
+        <ul class="cards" data-cards="projects"></ul>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

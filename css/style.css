@@ -160,9 +160,9 @@ h1, h2, h3 { align-self: start; font-size: 1.0625rem; font-weight: 500; line-hei
 }
 @media (max-width: 600px) { .all-page .card { width: 100%; } }
 @media (max-width: 360px) { .page-head { gap: 6px; } .page-head .views { gap: 6px; } .page-head .views button { width: 36px; height: 36px; } }
-:root.all-page { --screen: min(32svh, 22vw, 290px); }
-@media (max-width: 860px) { :root.all-page { --screen: min(30svh, 30vw, 260px); } }
-@media (max-width: 660px) { :root.all-page { --screen: min(30svh, 56vw); } }
+:root.all-page { --screen: min(22svh, 15vw, 200px); }
+@media (max-width: 860px) { :root.all-page { --screen: min(22svh, 24vw, 190px); } }
+@media (max-width: 660px) { :root.all-page { --screen: min(21svh, 40vw); } }
 .views { display: flex; gap: 8px; margin-top: 14px; }
 .views button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: none; transition: border-color .2s, color .2s; }
 .views button:hover, .views button[aria-pressed="true"] { border-color: var(--orange); }

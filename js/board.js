@@ -63,6 +63,8 @@ window.Board = (() => {
   let days = [];
   let last = null; // what set() was last asked for
   const cache = new Map();
+  // Discs kept clear above and below the lettering. A page can ask for more with data-air.
+  const air = Number(screen.dataset.air) || 6;
 
   // ---- Drawing a scene into a picture of disc values ----
   function render(spec) {
@@ -85,8 +87,8 @@ window.Board = (() => {
     const stack = (sy) => lines.length * 7 * sy + (lines.length - 1) * sy;
     const pic = art ? art.length + 3 : 0;
     // The biggest lettering that fits, as [disc width, disc height, space between letters].
-    const [sx, sy, space] = [[3, 3, 3], [2, 2, 2], [2, 2, 1], [1, 2, 1], [1, 1, 1]].find(([a, b, c]) => width(longest, a, c) <= cols - margin * 2 && stack(b) + pic <= rows - 6) || [1, 1, 1];
-    const zoom = art && stack(sy) + art.length * 2 + 3 <= rows - 6 ? 2 : 1;
+    const [sx, sy, space] = [[3, 3, 3], [2, 2, 2], [2, 2, 1], [1, 2, 1], [1, 1, 1]].find(([a, b, c]) => width(longest, a, c) <= cols - margin * 2 && stack(b) + pic <= rows - air) || [1, 1, 1];
+    const zoom = art && stack(sy) + art.length * 2 + 3 <= rows - air ? 2 : 1;
     const height = stack(sy) + (art ? art.length * zoom + 3 : 0);
     const top = Math.floor((rows - height) / 2);
     // Computers read from the left, phones from the middle.
